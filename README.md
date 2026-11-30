@@ -1,9 +1,32 @@
+<div align="center">
+
 # Gesture Window
 
-Gesture Window is a native macOS menu bar app for trackpad gestures, window snapping, and trackpad edge controls. It uses SwiftUI for Settings, AppKit for the menu bar and previews, and a standalone Swift module for gesture recognition.
+**Trackpad gestures, window snapping, and edge controls for macOS.**
 
-[![Buy me a coffee ($5)](https://img.shields.io/badge/Buy%20me%20a%20coffee-$5-FF8406?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://paypal.me/laszlofarkas78/5USD)
-[![Buy me a beer ($8)](https://img.shields.io/badge/Buy%20me%20a%20beer-$8-D48E27?style=for-the-badge&logo=beer&logoColor=white)](https://paypal.me/laszlofarkas78/8USD)
+![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)
+![CI](https://img.shields.io/github/actions/workflow/status/laszlo-farkas/gesture-window/release.yml?branch=main&label=CI)
+![macOS](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)
+![Swift](https://img.shields.io/badge/Swift-6-FA7343?logo=swift&logoColor=white)
+![Version](https://img.shields.io/github/v/release/laszlo-farkas/gesture-window?label=version)
+![Menu bar](https://img.shields.io/badge/menu%20bar-app-4D4D4D)
+![Signed](https://img.shields.io/badge/signed-Developer%20ID%20%2B%20notarized-success)
+
+<br>
+
+<p><sub>Free and open source. Tips help me maintain releases, signing, and macOS compatibility.</sub></p>
+
+<a href="https://paypal.me/laszlofarkas78/5USD"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-$5-FF8406?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Buy me a coffee ($5)"></a>
+&nbsp;
+<a href="https://paypal.me/laszlofarkas78/8USD"><img src="https://img.shields.io/badge/Buy%20me%20a%20beer-$8-D48E27?style=for-the-badge&logo=beer&logoColor=white" alt="Buy me a beer ($8)"></a>
+
+<br>
+
+<p><a href="#install">Install</a> · <a href="#default-gestures">Gestures</a> · <a href="#build-from-source">Build</a> · <a href="#support">Support</a> · <a href="https://github.com/laszlo-farkas/gesture-window/releases/latest">Releases</a></p>
+
+</div>
+
+Gesture Window is a native macOS menu bar app for trackpad gestures, window snapping, and trackpad edge controls. It uses SwiftUI for Settings, AppKit for the menu bar and previews, and a standalone Swift module for gesture recognition.
 
 ## Install
 
@@ -110,7 +133,15 @@ Gesture Window sends no analytics or crash reports. Raw touch data is processed 
 
 ## Support
 
-Optional PayPal tips help maintain releases, signing, and macOS compatibility. The same coffee and beer buttons are available in **Settings → Support**.
+Optional PayPal tips help maintain releases, signing, and macOS compatibility. The same buttons are available in **Settings → Support**.
+
+<a href="https://paypal.me/laszlofarkas78/5USD">
+  <img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-$5-FF8406?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Buy me a coffee ($5)">
+</a>
+&nbsp;
+<a href="https://paypal.me/laszlofarkas78/8USD">
+  <img src="https://img.shields.io/badge/Buy%20me%20a%20beer-$8-D48E27?style=for-the-badge&logo=beer&logoColor=white" alt="Buy me a beer ($8)">
+</a>
 
 ## License
 
