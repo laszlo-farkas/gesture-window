@@ -57,6 +57,10 @@ bundle_name="Gesture Window.app"
 app="$staging/$bundle_name"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary_path" "$app/Contents/MacOS/GestureWindow"
+if [[ "$configuration" == release ]]; then
+    # The linker debug map contains absolute paths from the build machine.
+    xcrun strip -S "$app/Contents/MacOS/GestureWindow"
+fi
 cp Scripts/Info.plist "$app/Contents/Info.plist"
 cp LICENSE "$app/Contents/Resources/LICENSE.txt"
 swift Scripts/make-icon.swift "$app/Contents/Resources/GestureWindow.icns"
