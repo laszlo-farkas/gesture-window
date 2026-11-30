@@ -63,7 +63,7 @@ jobs:
           security create-keychain -p "$keychain_password" "$NOTARY_KEYCHAIN"
           security set-keychain-settings -lut 3600 "$NOTARY_KEYCHAIN"
           security unlock-keychain -p "$keychain_password" "$NOTARY_KEYCHAIN"
-          security import "$certificate" -k "$NOTARY_KEYCHAIN" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security import "$certificate" -f pkcs12 -k "$NOTARY_KEYCHAIN" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$NOTARY_KEYCHAIN" >/dev/null
           security list-keychains -d user -s "$NOTARY_KEYCHAIN"
           security find-identity -v -p codesigning "$NOTARY_KEYCHAIN" | grep -F "$SIGNING_IDENTITY"
