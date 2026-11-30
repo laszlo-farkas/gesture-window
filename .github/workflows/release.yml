@@ -16,7 +16,6 @@ jobs:
     environment: release
     env:
       NOTARY_PROFILE: gesture-window-ci
-      NOTARY_KEYCHAIN: ${{ runner.temp }}/gesture-window.keychain-db
       SIGNING_IDENTITY: ${{ vars.SIGNING_IDENTITY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -29,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$(uname -m)" == arm64 ]]
+          echo "NOTARY_KEYCHAIN=$RUNNER_TEMP/gesture-window.keychain-db" >> "$GITHUB_ENV"
           version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Scripts/Info.plist)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
@@ -87,7 +87,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [[ -f "$NOTARY_KEYCHAIN" ]]; then
+          if [[ -n "${NOTARY_KEYCHAIN:-}" && -f "$NOTARY_KEYCHAIN" ]]; then
             security delete-keychain "$NOTARY_KEYCHAIN"
           fi
 
