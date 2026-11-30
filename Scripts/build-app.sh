@@ -12,6 +12,10 @@ fi
 
 configuration="${CONFIGURATION:-release}"
 profile="${NOTARY_PROFILE:-aterm-notary}"
+notary_options=(--keychain-profile "$profile")
+if [[ -n "${NOTARY_KEYCHAIN:-}" ]]; then
+    notary_options+=(--keychain "$NOTARY_KEYCHAIN")
+fi
 identity="${SIGNING_IDENTITY:-}"
 output="$root/dist"
 signing_options=(--options runtime)
@@ -38,7 +42,7 @@ else
         exit 1
     fi
     signing_options+=(--timestamp)
-    if ! xcrun notarytool history --keychain-profile "$profile" --output-format json >/dev/null; then
+    if ! xcrun notarytool history "${notary_options[@]}" --output-format json >/dev/null; then
         printf 'The notarization profile %s could not authenticate with Apple.\n' "$profile" >&2
         exit 1
     fi
@@ -74,14 +78,14 @@ if ! "$local_build"; then
 
     archive="$staging/GestureWindow.zip"
     ditto -c -k --keepParent "$app" "$archive"
-    xcrun notarytool submit "$archive" --keychain-profile "$profile" --output-format json > "$staging/submission.json"
+    xcrun notarytool submit "$archive" "${notary_options[@]}" --output-format json > "$staging/submission.json"
     submission="$(plutil -extract id raw -o - "$staging/submission.json")"
     printf 'Apple notarization submission: %s\n' "$submission" >&2
-    xcrun notarytool wait "$submission" --keychain-profile "$profile" --timeout 30m --output-format json > "$staging/result.json"
+    xcrun notarytool wait "$submission" "${notary_options[@]}" --timeout 30m --output-format json > "$staging/result.json"
     status="$(plutil -extract status raw -o - "$staging/result.json")"
     if [[ "$status" != Accepted ]]; then
         printf 'Apple notarization returned %s.\n' "$status" >&2
-        xcrun notarytool log "$submission" --keychain-profile "$profile" >&2 || true
+        xcrun notarytool log "$submission" "${notary_options[@]}" >&2 || true
         exit 1
     fi
 

@@ -44,6 +44,12 @@ NOTARY_PROFILE=GestureWindow ./Scripts/build-app.sh
 
 Siker esetén az eredmény a `dist/Gesture Window.app` és a terjeszthető `dist/GestureWindow.zip`. A kiadási csomag csak sikeres notarizáció és ellenőrzés után cserélődik le. Ha több Developer ID Application tanúsítvány van a Keychainben, add meg a megfelelőt a `SIGNING_IDENTITY` változóban.
 
+### Kiadás GitHub Actionsből
+
+A [Release workflow](.github/workflows/release.yml) a `vX.Y.Z` címkék feltöltésekor fut. A címke verziója egyezzen a `Scripts/Info.plist` fájlban lévő `CFBundleShortVersionString` értékkel. A workflow tesztel, aláír és notarizál, majd közzéteszi az Apple Silicon ZIP-et és az SHA-256 ellenőrzőösszeget. A `main` ágról kézzel indított workflow letölthető buildet állít elő az Actions futás oldalán.
+
+A GitHub `release` környezet `SIGNING_IDENTITY` változója a Developer ID tanúsítvány SHA-1 ujjlenyomata. A környezet titkai `APPLE_CERTIFICATE_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_DEVELOPER_TEAM_ID`, `APPLE_ID` és `APPLE_APP_SPECIFIC_PASSWORD`. Az importált tanúsítványhoz a runner ideiglenes Keychaint használ.
+
 Első indításkor a Welcome végigvezet az Accessibility engedélyen, egy próbaswipe-on és az opcionális belépéskori indításon. Ha a trackpad induláskor hiányzik, leáll az adatfolyam, vagy érintés közben megszakad az adatküldés, az app automatikusan újrapróbálkozik. A Health check kézi újracsatlakozást is kínál. A képernyőképhez a macOS Screen & System Audio Recording engedélyt kérhet. A görgetés gesztus közbeni szűréséhez működő eseményszűrő kell. Az élcsúszka közben a mutató szabadon mozgatható. A billentyűeseményeket és az ablakok egérrel húzását az app passzívan figyeli. Ha ezt a rendszer megtagadja, a Health check az Input Monitoring javítására mutat.
 
 ## Alapgesztusok
