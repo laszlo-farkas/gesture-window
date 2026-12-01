@@ -7,7 +7,7 @@ The Settings detail surface SHALL use a solid native background that maintains r
 
 #### Scenario: Settings opens with the modern split layout
 - **WHEN** a user opens Settings on a macOS version that supports the modern material layout
-- **THEN** the detail panel SHALL use the darker native document background and the sidebar SHALL retain its translucent material
+- **THEN** the detail panel SHALL use a solid background visibly darker than the translucent sidebar
 
 ### Requirement: Show app identity and version in Settings
 The General page SHALL show the application icon, display name, marketing version, build number, copyright, and source license.

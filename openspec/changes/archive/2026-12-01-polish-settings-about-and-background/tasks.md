@@ -8,4 +8,4 @@
 ## 2. Versioned release
 
 - [x] 2.1 Increment the bundle marketing version and build number; verify the release plist matches the intended tag.
-- [x] 2.2 Pass PR checks, merge the change, publish the matching signed and notarized release, and verify its assets and workflow result.
+- [x] 2.2 Pass PR checks, merge the change, publish notarized release `v0.1.21`, and verify its assets and workflow result.

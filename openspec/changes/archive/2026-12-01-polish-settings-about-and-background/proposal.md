@@ -26,3 +26,7 @@ None.
 - `Scripts/Info.plist`
 - Settings and health OpenSpec capability
 - Versioned GitHub release workflow
+
+## Release
+
+Published as signed and notarized version `v0.1.21` (build `22`).
