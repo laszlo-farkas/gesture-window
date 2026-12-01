@@ -90,8 +90,8 @@ public struct BindingRule: Codable, Equatable, Identifiable {
         case (3, .tap, _): action = .maximize
         case (3, .swipe, .some(.left)): action = .leftHalf
         case (3, .swipe, .some(.right)): action = .rightHalf
-        case (3, .swipe, .some(.up)): action = .volumeUp
-        case (3, .swipe, .some(.down)): action = .volumeDown
+        case (3, .swipe, .some(.up)): action = .maximize
+        case (3, .swipe, .some(.down)): action = .minimize
         case (4, .tap, _): action = .screenshotRegion
         case (5, .tap, _): action = .screenshot
         default: action = .none

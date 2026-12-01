@@ -8,6 +8,9 @@ enum CaptureDestination: String, Codable, CaseIterable, Identifiable {
 }
 
 struct Preferences: Codable, Equatable {
+    private static let bindingDefaultsVersionKey = "gestureBindingDefaultsVersion"
+    private static let currentBindingDefaultsVersion = 2
+
     var enabled = true
     var gestures = true
     var snapping = true
@@ -36,6 +39,21 @@ struct Preferences: Codable, Equatable {
     static func load(from defaults: UserDefaults) -> Self {
         guard let data = defaults.data(forKey: "preferences"),
               var prefs = try? JSONDecoder().decode(Self.self, from: data) else { return Self() }
+
+        if defaults.integer(forKey: bindingDefaultsVersionKey) < currentBindingDefaultsVersion {
+            let previousDefaults: [(Trigger, Action, Action)] = [
+                (Trigger(.swipe, fingers: 3, direction: .up), .volumeUp, .maximize),
+                (Trigger(.swipe, fingers: 3, direction: .down), .volumeDown, .minimize)
+            ]
+            for (trigger, previous, current) in previousDefaults {
+                guard let index = prefs.bindings.firstIndex(where: { $0.trigger == trigger }),
+                      prefs.bindings[index].enabled,
+                      prefs.bindings[index].action == previous else { continue }
+                prefs.bindings[index].action = current
+            }
+            defaults.set(currentBindingDefaultsVersion, forKey: bindingDefaultsVersionKey)
+        }
+
         prefs.bindings = BindingRule.defaults.map { rule in
             prefs.bindings.first { $0.trigger == rule.trigger } ?? rule
         }

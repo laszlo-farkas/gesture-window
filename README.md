@@ -48,7 +48,8 @@ macOS may require Screen & System Audio Recording permission for screenshots. Su
 
 | Gesture | Action |
 | --- | --- |
-| Three-finger swipe up or down | Raise or lower system volume using native media-key events |
+| Three-finger swipe up | Maximize the window under the pointer, keeping the menu bar and Dock visible |
+| Three-finger swipe down | Minimize the window under the pointer |
 | Three-finger swipe left or right | Snap the window under the pointer to the corresponding half |
 | Three-finger tap | Maximize the window under the pointer, keeping the menu bar and Dock visible |
 | Four-finger tap | Capture a selected area. Press Space to choose a window or Esc to cancel |
