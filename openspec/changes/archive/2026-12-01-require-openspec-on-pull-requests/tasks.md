@@ -3,7 +3,7 @@
 ## 1. Pull request validation
 
 - [x] 1.1 Add a validator that finds an OpenSpec change in the PR diff and requires changed proposal and task files plus specs or explicit `skip_specs: true`; verify it accepts valid active and archived changes and rejects a PR without one.
-- [ ] 1.2 Add a least-privilege PR workflow with pinned actions and OpenSpec CLI; verify it runs strict OpenSpec and archived-task validation without exposing secrets to fork PRs.
+- [x] 1.2 Add a least-privilege PR workflow with pinned actions and OpenSpec CLI; verify it runs strict OpenSpec and archived-task validation without exposing secrets to fork PRs.
 
 ## 2. Branch protection and documentation
 
