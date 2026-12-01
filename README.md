@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/laszlo-farkas/gesture-window/main/Assets/Gesture-Window-Icon.png" width="96" height="96" alt="Gesture Window app icon" />
+
 # Gesture Window
 
 **Trackpad gestures, window snapping, and edge controls for macOS.**
