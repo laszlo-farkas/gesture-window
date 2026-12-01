@@ -535,7 +535,9 @@ private struct UpdateControls: View {
             .textFieldStyle(.roundedBorder)
         HStack {
             Button("Check Now") { controller.checkUpdates(manual: true) }.disabled(updates.checking)
-            if let release = updates.release { Link("Open Download", destination: release.url) }
+            if let release = updates.release {
+                Link("Download \(release.version)", destination: release.url)
+            }
             Spacer()
             if !updates.status.isEmpty { Text(updates.status).font(.caption).foregroundStyle(.secondary) }
         }
