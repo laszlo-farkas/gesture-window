@@ -10,3 +10,4 @@ This directory records durable technical decisions for Gesture Window. Each reco
 - [ADR-0004: Local-first processing and minimal network use](0004-local-first-privacy.md)
 - [ADR-0005: Signed and notarized GitHub releases](0005-signed-notarized-releases.md)
 - [ADR-0006: Verified in-app updates](0006-verified-in-app-updates.md)
+- [ADR-0007: Pull request and OpenSpec gates](0007-pull-request-and-openspec-gates.md)
