@@ -93,18 +93,6 @@ NOTARY_PROFILE=GestureWindow ./Scripts/build-app.sh
 
 The script writes `dist/Gesture Window.app` and `dist/GestureWindow.zip`. It replaces the previous release package after notarization and verification succeed. If you have multiple Developer ID Application certificates, use `SIGNING_IDENTITY` to select one.
 
-### Release from GitHub Actions
-
-The [Release workflow](.github/workflows/release.yml) runs when a `vX.Y.Z` tag is pushed. The tag version must match `CFBundleShortVersionString` in `Scripts/Info.plist`. The workflow runs the tests, signs and notarizes the app, and publishes the Apple Silicon ZIP and its SHA-256 checksum. A manual run from `main` uploads the build as an artifact on the Actions run page.
-
-In the GitHub `release` environment, set the `SIGNING_IDENTITY` variable to the Developer ID certificate's SHA-1 fingerprint. The workflow reads these environment secrets and imports the certificate into a temporary Keychain on the runner.
-
-- `APPLE_CERTIFICATE_BASE64`
-- `APPLE_CERTIFICATE_PASSWORD`
-- `APPLE_DEVELOPER_TEAM_ID`
-- `APPLE_ID`
-- `APPLE_APP_SPECIFIC_PASSWORD`
-
 ## Project structure
 
 - `Sources/GestureCore` defines gesture bindings and recognition. `Tests/GestureCoreTests` covers gesture behavior, recognition thresholds, trackpad recovery, and window sizing.
