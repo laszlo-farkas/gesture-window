@@ -100,7 +100,7 @@ struct SettingsView: View {
                 .frame(minWidth: 445, maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea(edges: .top)
                 .background {
-                    Color(nsColor: .windowBackgroundColor)
+                    Color(nsColor: .underPageBackgroundColor)
                         .ignoresSafeArea(edges: .vertical)
                 }
             }
@@ -298,11 +298,36 @@ struct SettingsView: View {
                               icon: "cursorarrow.motionlines", ready: false, fix: controller.requestInputMonitoring)
                 }
             }
+            settingsGroup("About Gesture Window") {
+                HStack(spacing: 12) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Gesture Window").fontWeight(.semibold)
+                        Text(versionLabel)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text("Copyright © 2025–2026 Laszlo Farkas. Source code: BSD-3-Clause (see repository LICENSE).")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            }
             Button("Show Welcome") {
                 controller.preferences.welcomed = false
                 navigation.welcome = true
             }
         }
+    }
+
+    private var versionLabel: String {
+        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        if let build { return "Version \(shortVersion) (\(build))" }
+        return "Version \(shortVersion)"
     }
 
     private var gestures: some View {
