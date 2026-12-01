@@ -24,8 +24,8 @@ final class RecognizerTests: XCTestCase {
             Trigger(.tap, fingers: 3): .maximize,
             Trigger(.swipe, fingers: 3, direction: .left): .leftHalf,
             Trigger(.swipe, fingers: 3, direction: .right): .rightHalf,
-            Trigger(.swipe, fingers: 3, direction: .up): .volumeUp,
-            Trigger(.swipe, fingers: 3, direction: .down): .volumeDown,
+            Trigger(.swipe, fingers: 3, direction: .up): .maximize,
+            Trigger(.swipe, fingers: 3, direction: .down): .minimize,
             Trigger(.tap, fingers: 4): .screenshotRegion,
             Trigger(.tap, fingers: 5): .screenshot
         ])
