@@ -8,8 +8,6 @@
 ## 2. Publish and verify
 
 - [x] 2.1 Merge the version bump through the protected main branch and publish tag `v0.1.22`.
-- [ ] 2.2 Verify CI tests, signing, notarization, release assets, and the published ZIP checksum.
+- [x] 2.2 Verify CI tests, signing, notarization, release assets, and the published ZIP checksum.
 
-## Workflow follow-up
-
-- Archive this completed change after the release workflow succeeds.
+Release `v0.1.22` was published successfully. CI tests, Developer ID signing, notarization, Gatekeeper assessment, and ZIP checksum verification all passed.
