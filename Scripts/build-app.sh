@@ -49,14 +49,18 @@ else
 fi
 
 swift build -c "$configuration" "$@"
+swift build -c "$configuration" --product GestureWindowUpdater "$@"
 binary_path="$(swift build -c "$configuration" "$@" --show-bin-path)/GestureWindow"
+updater_path="$(swift build -c "$configuration" --product GestureWindowUpdater "$@" --show-bin-path)/GestureWindowUpdater"
 mkdir -p "$output"
 staging="$(mktemp -d "$output/.build-XXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 bundle_name="Gesture Window.app"
 app="$staging/$bundle_name"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+mkdir -p "$app/Contents/Helpers"
 cp "$binary_path" "$app/Contents/MacOS/GestureWindow"
+cp "$updater_path" "$app/Contents/Helpers/GestureWindowUpdater"
 if [[ "$configuration" == release ]]; then
     # The linker debug map contains absolute paths from the build machine.
     xcrun strip -S "$app/Contents/MacOS/GestureWindow"
@@ -71,6 +75,7 @@ if [[ -n "${GW_UPDATE_FEED:-}" ]]; then
     plutil -insert GestureWindowUpdateFeed -string "$GW_UPDATE_FEED" "$app/Contents/Info.plist"
 fi
 
+codesign --force --sign "$identity" "${signing_options[@]}" "$app/Contents/Helpers/GestureWindowUpdater"
 codesign --force --sign "$identity" "${signing_options[@]}" "$app"
 codesign --verify --strict "$app"
 if ! "$local_build"; then

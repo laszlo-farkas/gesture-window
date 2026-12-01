@@ -109,13 +109,7 @@ Run the diagnostics command to check trackpad registration, Accessibility access
 
 ## Optional update and licensing services
 
-**Settings → Updates** checks the latest public GitHub release for this repository and links directly to the Apple Silicon ZIP. Automatic checks remain off until enabled.
-
-```json
-{"version":"0.2.0","url":"https://example.com/Gesture-Window-0.2.0-Apple-Silicon.zip"}
-```
-
-**Check Now** fetches the feed immediately. Automatic checks are off by default. When enabled, successful checks are at least one day apart. If a newer version is available, the app shows its download link.
+**Settings → Updates** checks the latest public GitHub release. Automatic checks are on by default and run at most once a day. Choose **Check Now** to check immediately. When a newer version is available, choose **Install Update**; Gesture Window verifies the release checksum and Apple Developer signature, replaces its installed copy, and reopens.
 
 To enable the optional license client, package the app with `GW_LICENSE_URL` set to your HTTPS endpoint. The client sends the license key and a SHA-256 hash of a locally generated installation ID in a POST request, such as `{"key":"…","installation":"…"}`. The server returns `{"valid":true}` or `{"valid":false}`. The app stores accepted keys in Keychain and rechecks them roughly weekly. Local features stay available when the network is unreachable. Payment processing, key issuance, and the server are supplied by the distributor.
 

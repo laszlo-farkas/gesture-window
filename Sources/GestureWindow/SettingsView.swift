@@ -532,9 +532,10 @@ private struct UpdateControls: View {
         Toggle("Check for updates automatically", isOn: $controller.preferences.autoUpdates)
             .toggleStyle(.switch)
         HStack {
-            Button("Check Now") { controller.checkUpdates(manual: true) }.disabled(updates.checking)
+            Button("Check Now") { controller.checkUpdates(manual: true) }.disabled(updates.checking || updates.installing)
             if let release = updates.release {
-                Link("Download \(release.version)", destination: release.url)
+                Button("Install Update \(release.version)") { updates.install() }
+                    .disabled(updates.installing || updates.checking)
             }
             Spacer()
             if !updates.status.isEmpty { Text(updates.status).font(.caption).foregroundStyle(.secondary) }
