@@ -25,14 +25,15 @@ public enum WindowFrameAdjustment {
         settle: () async -> Void
     ) async -> Outcome {
         var actual = original
-        for attempt in 0..<3 {
+        for _ in 0..<3 {
             guard !Task.isCancelled else { return .failed }
             if !matches(actual, target) {
                 let resizing = abs(actual.width - target.width) > 1 || abs(actual.height - target.height) > 1
-                if resizing && attempt == 1 { resize(target.size) }
                 move(target.origin)
-                if resizing && attempt != 1 { resize(target.size) }
-                if resizing { move(target.origin) }
+                // Move first: some apps (including video-call panels) animate or
+                // re-apply their position after a resize request. Applying size last
+                // prevents that follow-up from leaving the window at its old size.
+                if resizing { resize(target.size) }
             }
             await settle()
             guard !Task.isCancelled, let updated = read() else { return .failed }

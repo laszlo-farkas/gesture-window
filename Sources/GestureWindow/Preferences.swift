@@ -16,7 +16,7 @@ struct Preferences: Codable, Equatable {
     var right = EdgeSettings()
     var capturesTo = CaptureDestination.desktop
     var shutterSound = true
-    var autoUpdates = false
+    var autoUpdates = true
     var updateFeed = Bundle.main.object(forInfoDictionaryKey: "GestureWindowUpdateFeed") as? String
         ?? "https://api.github.com/repos/laszlo-farkas/gesture-window/releases/latest"
     var welcomed = false
