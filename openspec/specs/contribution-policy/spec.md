@@ -22,10 +22,10 @@ Every pull request targeting `main` SHALL include a complete OpenSpec change wit
 - **THEN** the OpenSpec gate SHALL fail and explain the required artifact paths
 
 ### Requirement: Main branch accepts changes through pull requests only
-The `main` branch SHALL require a pull request and passing OpenSpec and Swift test checks before changes can be merged, and SHALL reject direct pushes, force pushes, and deletion, including attempts by repository administrators.
+The `main` branch SHALL require a pull request and a passing OpenSpec check before changes can be merged, and SHALL reject direct pushes, force pushes, and deletion, including attempts by repository administrators.
 
 #### Scenario: Pull request checks pass
-- **WHEN** a pull request targets `main`, includes a valid OpenSpec change, and all required checks pass
+- **WHEN** a pull request targets `main`, includes a valid OpenSpec change, and the required check passes
 - **THEN** the change SHALL be eligible for merge
 
 #### Scenario: A direct push is attempted

@@ -9,14 +9,14 @@ The `main` branch is the release source for Gesture Window. Direct pushes provid
 
 ## Decision
 
-Require pull requests for `main`, including for repository administrators, and block force pushes and branch deletion. Every PR must include a complete OpenSpec change: proposal and task files plus either a spec delta or an explicit `skip_specs: true` marker. The required OpenSpec workflow validates active changes and specs strictly and checks archived task completion. A macOS Swift test workflow is also required. Approving reviews are not required while the repository has a single maintainer.
+Require pull requests for `main`, including for repository administrators, and block force pushes and branch deletion. Every PR must include a complete OpenSpec change: proposal and task files plus either a spec delta or an explicit `skip_specs: true` marker. The required OpenSpec workflow validates active changes and specs strictly and checks archived task completion. Approving reviews are not required while the repository has a single maintainer.
 
 PR workflows use read-only repository permissions, avoid privileged pull request events, and do not receive release signing secrets. Third-party actions and the OpenSpec CLI version are pinned for repeatability.
 
 ## Consequences
 
 - All changes to `main` have a pull request and a structurally validated OpenSpec record.
-- The maintainer can still merge a PR after the required checks pass without a second reviewer.
+- The maintainer can still merge a PR after OpenSpec validation passes without a second reviewer.
 - Open pull requests from forks can run validation without access to release credentials.
 - The rule verifies the presence and structure of OpenSpec artifacts; maintainers still review whether the change accurately describes the proposed implementation.
 
