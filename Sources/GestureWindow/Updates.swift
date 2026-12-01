@@ -41,14 +41,11 @@ final class Updates: ObservableObject {
 
     init(defaults: UserDefaults) { self.defaults = defaults }
 
-    func check(feed: String, manual: Bool) {
+    func check(manual: Bool) {
         guard !checking else { return }
-        let configuredAddress = feed.trimmingCharacters(in: .whitespacesAndNewlines)
-        let address = configuredAddress.isEmpty
-            ? "https://api.github.com/repos/laszlo-farkas/gesture-window/releases/latest"
-            : configuredAddress
+        let address = "https://api.github.com/repos/laszlo-farkas/gesture-window/releases/latest"
         guard let url = URL(string: address), url.scheme?.lowercased() == "https", url.host != nil else {
-            if manual { status = "Enter an HTTPS release feed to check for updates." }
+            if manual { status = "Couldn’t check for updates." }
             return
         }
         let key = "lastUpdateCheck:\(address)"

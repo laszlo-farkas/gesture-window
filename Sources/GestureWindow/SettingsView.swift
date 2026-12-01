@@ -531,8 +531,6 @@ private struct UpdateControls: View {
     var body: some View {
         Toggle("Check for updates automatically", isOn: $controller.preferences.autoUpdates)
             .toggleStyle(.switch)
-        TextField("Release feed URL", text: $controller.preferences.updateFeed, prompt: Text("https://"))
-            .textFieldStyle(.roundedBorder)
         HStack {
             Button("Check Now") { controller.checkUpdates(manual: true) }.disabled(updates.checking)
             if let release = updates.release {

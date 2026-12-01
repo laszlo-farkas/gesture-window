@@ -254,7 +254,7 @@ final class Controller: ObservableObject {
     }
 
     func checkUpdates(manual: Bool) {
-        if manual || preferences.autoUpdates { updates.check(feed: preferences.updateFeed, manual: manual) }
+        if manual || preferences.autoUpdates { updates.check(manual: manual) }
     }
 
     func report(_ text: String) {

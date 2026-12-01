@@ -119,7 +119,7 @@ Run the diagnostics command to check trackpad registration, Accessibility access
 
 ## Optional update and licensing services
 
-By default, **Settings → Updates** checks the latest public GitHub release for this repository and links directly to the Apple Silicon ZIP. Automatic checks remain off until enabled. You can override the feed in Settings or supply `GW_UPDATE_FEED` when packaging. A custom HTTPS feed returns a version and its download URL.
+**Settings → Updates** checks the latest public GitHub release for this repository and links directly to the Apple Silicon ZIP. Automatic checks remain off until enabled.
 
 ```json
 {"version":"0.2.0","url":"https://example.com/Gesture-Window-0.2.0-Apple-Silicon.zip"}

@@ -5,6 +5,10 @@ import SwiftUI
 struct GestureWindowApp {
     @MainActor
     static func main() {
+        if !CommandLine.arguments.contains("--diagnostics"),
+           InstallLocation.relocateFromDownloadsIfNeeded() {
+            return
+        }
         if CommandLine.arguments.contains("--diagnostics") {
             let controller = Controller(defaults: UserDefaults(suiteName: "com.laszlo-farkas.gesturewindow.diagnostics") ?? .standard)
             controller.refreshHealth(reconnect: true)
