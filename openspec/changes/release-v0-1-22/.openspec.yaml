@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-01
+goal: Publish the merged gesture defaults and security guidance in a verified release
+skip_specs: true
