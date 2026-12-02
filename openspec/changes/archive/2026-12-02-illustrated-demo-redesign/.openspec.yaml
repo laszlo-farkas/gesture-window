@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Give the README demo a consistent illustrated visual style
+skip_specs: true

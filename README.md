@@ -32,7 +32,7 @@ Gesture Window is a native macOS menu bar app for trackpad gestures, window snap
 
 ## Demo
 
-This looping, illustrated macOS desktop demo follows two windows through the default gestures: the left window snaps left, the right window snaps right, then maximizes and minimizes into the Dock. The floating touch preview shows all three contacts staying within the trackpad.
+This looping desktop sketch follows two windows through the default gestures: the left window snaps left, the right window snaps right, then maximizes and minimizes into the Dock. The floating touch preview shows all three contacts staying within the trackpad.
 
 <p align="center"><img src="docs/gesture-demo.gif" width="100%" alt="Illustrated macOS desktop: two windows snap side by side, then the right window maximizes and minimizes into the Dock as a bounded three-finger touch preview follows each swipe" /></p>
 
