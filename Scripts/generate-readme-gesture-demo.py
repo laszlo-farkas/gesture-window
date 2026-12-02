@@ -164,7 +164,7 @@ def draw_frame(frame_no):
     rr(d, (207, 548, 207+102*progress, 553), 3, (47,145,255))
 
     im=im.convert("RGBA")
-    im.alpha_composite(hud,(0,42*S))
+    im.alpha_composite(hud,(-40*S,42*S))
     return im.convert("RGB").resize((W,H), Image.Resampling.LANCZOS)
 
 frames = [draw_frame(i) for i in range(round(FPS * CYCLE))]
