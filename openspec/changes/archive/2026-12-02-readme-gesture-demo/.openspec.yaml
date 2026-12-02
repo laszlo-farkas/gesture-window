@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Make Gesture Window's capabilities easier to understand from its README
+skip_specs: true
