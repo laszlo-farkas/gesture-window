@@ -24,11 +24,17 @@
 
 <br>
 
-<p><a href="#screenshots">Screenshots</a> · <a href="#install">Install</a> · <a href="#default-gestures">Gestures</a> · <a href="#build-from-source">Build</a> · <a href="#support">Support</a> · <a href="https://github.com/laszlo-farkas/gesture-window/releases/latest">Releases</a></p>
+<p><a href="#demo">Demo</a> · <a href="#screenshots">Screenshots</a> · <a href="#install">Install</a> · <a href="#default-gestures">Gestures</a> · <a href="#build-from-source">Build</a> · <a href="#support">Support</a> · <a href="https://github.com/laszlo-farkas/gesture-window/releases/latest">Releases</a></p>
 
 </div>
 
 Gesture Window is a native macOS menu bar app for trackpad gestures, window snapping, and trackpad edge controls. It uses SwiftUI for Settings, AppKit for the menu bar and previews, and a standalone Swift module for gesture recognition.
+
+## Demo
+
+The looping macOS desktop demo illustrates how Gesture Window maps three-finger swipes to window actions. Side swipes place one window beside another. The floating touch preview shows all three contacts staying within the trackpad and the swipe direction.
+
+<p align="center"><img src="docs/gesture-demo.gif" width="100%" alt="Illustrative macOS desktop animation showing three-finger swipes moving a window to the left half, right half, maximize, and minimize, with a touch preview" /></p>
 
 ## Screenshots
 
