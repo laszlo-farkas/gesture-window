@@ -107,22 +107,17 @@ def draw_frame(frame_no):
     # Stylized, macOS-inspired twilight wallpaper rather than a fake screen recording.
     for y in range(H):
         q = y / H
-        c = (int(25 + 13*q), int(31 + 16*q), int(54 + 20*q))
+        c = (int(22 + 15*q), int(21 + 9*q), int(52 + 24*q))
         d.line((0, y*S, W*S, y*S), fill=c)
     glow=Image.new("RGBA",(W*S,H*S),(0,0,0,0))
     gd=ImageDraw.Draw(glow)
-    gd.ellipse((500*S,-300*S,1310*S,510*S),fill=(43,128,150,155))
-    gd.ellipse((-460*S,300*S,500*S,1180*S),fill=(115,71,143,145))
-    gd.ellipse((180*S,340*S,890*S,1060*S),fill=(35,78,120,110))
+    gd.ellipse((510*S,-280*S,1330*S,490*S),fill=(30,184,184,180))
+    gd.ellipse((-420*S,210*S,580*S,1080*S),fill=(143,77,234,190))
+    gd.ellipse((260*S,390*S,1110*S,1110*S),fill=(66,90,221,160))
     glow=glow.filter(ImageFilter.GaussianBlur(105*S))
     im=Image.alpha_composite(im.convert("RGBA"),glow).convert("RGB")
     d=ImageDraw.Draw(im)
-    # Full-bleed virtual macOS desktop: menu bar, wallpaper, independent windows, and Dock.
-    d.rectangle((0,0,W*S,30*S), fill=(19,30,39))
-    text(d, (20, 15), "●", 12, (110, 211, 186), True, "lm")
-    text(d, (43, 15), "Gesture Window", 14, (240, 244, 246), True, "lm")
-    text(d, (550, 15), "DESKTOP", 11, (176, 195, 207), True, "mm")
-    text(d, (1080, 15), "Wed  9:41 PM", 12, (220, 228, 233), False, "rm")
+    # Uninterrupted illustrated wallpaper above the independent desktop windows.
 
     app_window(d,notes_box,"Notes","notes")
     minimized_hidden=(kind=="minimize" and progress>0.88) or (7.2<=t<8.3) or (kind=="reset" and progress<0.92)
