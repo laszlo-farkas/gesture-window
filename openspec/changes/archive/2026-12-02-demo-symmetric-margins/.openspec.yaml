@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Align the demo touch preview with equal edge margins
+skip_specs: true
