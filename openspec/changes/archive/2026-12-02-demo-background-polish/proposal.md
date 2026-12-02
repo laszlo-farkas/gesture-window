@@ -8,7 +8,7 @@ The illustrated demo should focus attention on the windows and gesture preview w
 
 - Remove the entire top menu bar, including its labels and clock.
 - Refresh the wallpaper with indigo, violet, and turquoise colors.
-- Keep the pointer stationary while the right window maximizes beneath it.
+- Keep the pointer stationary while the right window maximizes and minimizes beneath it.
 - Regenerate the README animation.
 
 ## Capabilities

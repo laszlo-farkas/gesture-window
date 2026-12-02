@@ -94,7 +94,7 @@ def draw_frame(frame_no):
         gesture,action="SWIPE DOWN","Minimize to Dock"
         notes_box=notes_left
         calendar_box=between(calendar_max,minimized,progress)
-        pointer=(calendar_box[0]+90,calendar_box[1]+80)
+        pointer=(calendar_right[0]+95,calendar_right[1]+90)
     elif 7.2 <= t < 8.3:
         notes_box=notes_left; calendar_box=minimized
     elif t >= 8.3:
