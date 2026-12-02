@@ -141,6 +141,8 @@ def draw_frame(frame_no):
         rr(d, (x, 585, x+22, 603), 6, col)
 
     # Lower-left touch preview with three live contact dots and swipe direction.
+    hud=Image.new("RGBA",im.size,(0,0,0,0))
+    d=ImageDraw.Draw(hud)
     rr(d, (64, 442, 328, 576), 18, (16,24,31), (126,149,164), 1)
     text(d, (82, 463), "TOUCH PREVIEW", 11, (160,179,191), True, "lm")
     rr(d, (82, 477, 190, 559), 15, (39,53,64), (94,116,130), 1)
@@ -161,7 +163,9 @@ def draw_frame(frame_no):
     rr(d, (207, 548, 309, 553), 3, (62,78,90))
     rr(d, (207, 548, 207+102*progress, 553), 3, (47,145,255))
 
-    return im.resize((W,H), Image.Resampling.LANCZOS)
+    im=im.convert("RGBA")
+    im.alpha_composite(hud,(0,42*S))
+    return im.convert("RGB").resize((W,H), Image.Resampling.LANCZOS)
 
 frames = [draw_frame(i) for i in range(round(FPS * CYCLE))]
 # A shared palette keeps traffic lights and the blue touch dots consistent between frames.
