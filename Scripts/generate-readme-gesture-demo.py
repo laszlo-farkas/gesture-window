@@ -88,7 +88,7 @@ def draw_frame(frame_no):
         gesture,action="SWIPE UP","Maximize window"
         notes_box=notes_left
         calendar_box=between(calendar_right,calendar_max,progress)
-        pointer=(calendar_box[0]+95,calendar_box[1]+90)
+        pointer=(calendar_right[0]+95,calendar_right[1]+90)
     elif 5.6 <= t < 7.2:
         progress=(t-5.6)/1.6; kind="minimize"
         gesture,action="SWIPE DOWN","Minimize to Dock"
