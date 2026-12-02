@@ -6,8 +6,8 @@ The README gallery shows individual settings pages, but a short visual walkthrou
 
 ## What Changes
 
-- Add a full-screen looping macOS desktop demo near the top of the README, showing side-by-side windows for left and right snaps.
-- Show three-finger left, right, up, and down swipes with their default window actions.
+- Add a full-screen looping, illustrated macOS desktop demo near the top of the README.
+- Follow two desktop windows through the left snap, right snap, maximize, and minimize actions.
 - Include a floating touch preview that visualizes three contacts and the swipe direction while keeping them within the trackpad bounds.
 - Crop the menu bar screenshot to retain only Gesture Window's own icon and menu, and isolate the settings windows from surrounding desktop content.
 
