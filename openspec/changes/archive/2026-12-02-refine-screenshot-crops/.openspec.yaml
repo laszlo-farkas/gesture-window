@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Precisely isolate the README screenshot windows
+skip_specs: true
