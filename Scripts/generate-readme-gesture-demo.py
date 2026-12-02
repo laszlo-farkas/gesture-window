@@ -88,13 +88,13 @@ def draw_frame(frame_no):
         gesture,action="SWIPE UP","Maximize window"
         notes_box=notes_left
         calendar_box=between(calendar_right,calendar_max,progress)
-        pointer=(calendar_box[0]+95,calendar_box[1]+90)
+        pointer=(calendar_right[0]+95,calendar_right[1]+90)
     elif 5.6 <= t < 7.2:
         progress=(t-5.6)/1.6; kind="minimize"
         gesture,action="SWIPE DOWN","Minimize to Dock"
         notes_box=notes_left
         calendar_box=between(calendar_max,minimized,progress)
-        pointer=(calendar_box[0]+90,calendar_box[1]+80)
+        pointer=(calendar_right[0]+95,calendar_right[1]+90)
     elif 7.2 <= t < 8.3:
         notes_box=notes_left; calendar_box=minimized
     elif t >= 8.3:
@@ -107,22 +107,17 @@ def draw_frame(frame_no):
     # Stylized, macOS-inspired twilight wallpaper rather than a fake screen recording.
     for y in range(H):
         q = y / H
-        c = (int(25 + 13*q), int(31 + 16*q), int(54 + 20*q))
+        c = (int(22 + 15*q), int(21 + 9*q), int(52 + 24*q))
         d.line((0, y*S, W*S, y*S), fill=c)
     glow=Image.new("RGBA",(W*S,H*S),(0,0,0,0))
     gd=ImageDraw.Draw(glow)
-    gd.ellipse((500*S,-300*S,1310*S,510*S),fill=(43,128,150,155))
-    gd.ellipse((-460*S,300*S,500*S,1180*S),fill=(115,71,143,145))
-    gd.ellipse((180*S,340*S,890*S,1060*S),fill=(35,78,120,110))
+    gd.ellipse((510*S,-280*S,1330*S,490*S),fill=(30,184,184,180))
+    gd.ellipse((-420*S,210*S,580*S,1080*S),fill=(143,77,234,190))
+    gd.ellipse((260*S,390*S,1110*S,1110*S),fill=(66,90,221,160))
     glow=glow.filter(ImageFilter.GaussianBlur(105*S))
     im=Image.alpha_composite(im.convert("RGBA"),glow).convert("RGB")
     d=ImageDraw.Draw(im)
-    # Full-bleed virtual macOS desktop: menu bar, wallpaper, independent windows, and Dock.
-    d.rectangle((0,0,W*S,30*S), fill=(19,30,39))
-    text(d, (20, 15), "●", 12, (110, 211, 186), True, "lm")
-    text(d, (43, 15), "Gesture Window", 14, (240, 244, 246), True, "lm")
-    text(d, (550, 15), "DESKTOP", 11, (176, 195, 207), True, "mm")
-    text(d, (1080, 15), "Wed  9:41 PM", 12, (220, 228, 233), False, "rm")
+    # Uninterrupted illustrated wallpaper above the independent desktop windows.
 
     app_window(d,notes_box,"Notes","notes")
     minimized_hidden=(kind=="minimize" and progress>0.88) or (7.2<=t<8.3) or (kind=="reset" and progress<0.92)
@@ -146,6 +141,8 @@ def draw_frame(frame_no):
         rr(d, (x, 585, x+22, 603), 6, col)
 
     # Lower-left touch preview with three live contact dots and swipe direction.
+    hud=Image.new("RGBA",im.size,(0,0,0,0))
+    d=ImageDraw.Draw(hud)
     rr(d, (64, 442, 328, 576), 18, (16,24,31), (126,149,164), 1)
     text(d, (82, 463), "TOUCH PREVIEW", 11, (160,179,191), True, "lm")
     rr(d, (82, 477, 190, 559), 15, (39,53,64), (94,116,130), 1)
@@ -166,7 +163,9 @@ def draw_frame(frame_no):
     rr(d, (207, 548, 309, 553), 3, (62,78,90))
     rr(d, (207, 548, 207+102*progress, 553), 3, (47,145,255))
 
-    return im.resize((W,H), Image.Resampling.LANCZOS)
+    im=im.convert("RGBA")
+    im.alpha_composite(hud,(-40*S,42*S))
+    return im.convert("RGB").resize((W,H), Image.Resampling.LANCZOS)
 
 frames = [draw_frame(i) for i in range(round(FPS * CYCLE))]
 # A shared palette keeps traffic lights and the blue touch dots consistent between frames.
