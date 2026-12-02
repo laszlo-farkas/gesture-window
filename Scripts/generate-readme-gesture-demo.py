@@ -121,6 +121,7 @@ def draw_frame(frame_no):
     d.rectangle((0,0,W*S,30*S), fill=(19,30,39))
     text(d, (20, 15), "●", 12, (110, 211, 186), True, "lm")
     text(d, (43, 15), "Gesture Window", 14, (240, 244, 246), True, "lm")
+    text(d, (550, 15), "DESKTOP", 11, (176, 195, 207), True, "mm")
     text(d, (1080, 15), "Wed  9:41 PM", 12, (220, 228, 233), False, "rm")
 
     app_window(d,notes_box,"Notes","notes")
