@@ -34,5 +34,5 @@ for name, (stamp, shapes) in windows.items():
     isolated = source.crop(box)
     padded = Image.new('RGBA', (isolated.width+24, isolated.height+24))
     padded.alpha_composite(isolated,(12,12))
-    padded.save(output / f'{name}.png', optimize=True, icc_profile=source.info.get('icc_profile'))
+    padded.save(output / f'{name}-cropped.png', optimize=True, icc_profile=source.info.get('icc_profile'))
     print(name, padded.size)

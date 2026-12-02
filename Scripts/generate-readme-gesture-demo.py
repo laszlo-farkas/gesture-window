@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/gesture-demo.gif"
+OUT = ROOT / "docs/gesture-demo-sketch.gif"
 S = 2
 W, H = 1100, 650
 FPS = 20
