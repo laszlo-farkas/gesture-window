@@ -34,7 +34,7 @@ Gesture Window is a native macOS menu bar app for trackpad gestures, window snap
 
 This looping desktop sketch follows two windows through the default gestures: the left window snaps left, the right window snaps right, then maximizes and minimizes into the Dock. The floating touch preview shows all three contacts staying within the trackpad.
 
-<p align="center"><img src="docs/gesture-demo.gif" width="100%" alt="Illustrated macOS desktop: two windows snap side by side, then the right window maximizes and minimizes into the Dock as a bounded three-finger touch preview follows each swipe" /></p>
+<p align="center"><img src="docs/gesture-demo-sketch.gif" width="100%" alt="Illustrated macOS desktop: two windows snap side by side, then the right window maximizes and minimizes into the Dock as a bounded three-finger touch preview follows each swipe" /></p>
 
 ## Screenshots
 
@@ -43,41 +43,41 @@ A quick tour of the controls and settings included with Gesture Window. Select a
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/gesture-assignments.png"><img src="docs/screenshots/gesture-assignments.png" width="100%" alt="Gesture Window gesture assignments and available actions" /></a>
+      <a href="docs/screenshots/gesture-assignments-cropped.png"><img src="docs/screenshots/gesture-assignments-cropped.png" width="100%" alt="Gesture Window gesture assignments and available actions" /></a>
       <p><strong>Gesture assignments</strong><br>Configure three-, four-, and five-finger taps and swipes, then choose actions such as maximize, minimize, snap, media controls, or screenshots.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/window-snapping.png"><img src="docs/screenshots/window-snapping.png" width="100%" alt="Window snapping settings for halves, maximize, and quarters" /></a>
+      <a href="docs/screenshots/window-snapping-cropped.png"><img src="docs/screenshots/window-snapping-cropped.png" width="100%" alt="Window snapping settings for halves, maximize, and quarters" /></a>
       <p><strong>Window snapping</strong><br>Drag a window to an edge for a half, to the top to maximize, or to a corner for a quarter. Drag it away to restore its previous size.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/edge-sliders.png"><img src="docs/screenshots/edge-sliders.png" width="100%" alt="Independent left and right trackpad edge slider controls" /></a>
+      <a href="docs/screenshots/edge-sliders-cropped.png"><img src="docs/screenshots/edge-sliders-cropped.png" width="100%" alt="Independent left and right trackpad edge slider controls" /></a>
       <p><strong>Edge sliders</strong><br>Set each edge to brightness, volume, or off. Adjust its zone width, sensitivity, acceleration, and direction.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/capture-settings.png"><img src="docs/screenshots/capture-settings.png" width="100%" alt="Screenshot destination, shutter sound, and selection controls" /></a>
+      <a href="docs/screenshots/capture-settings-cropped.png"><img src="docs/screenshots/capture-settings-cropped.png" width="100%" alt="Screenshot destination, shutter sound, and selection controls" /></a>
       <p><strong>Screenshots</strong><br>Save captures to the Desktop or clipboard, toggle the shutter sound, and use Space or Esc while selecting an area.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/trackpad-preview.png"><img src="docs/screenshots/trackpad-preview.png" width="100%" alt="Live trackpad preview showing three finger contact points" /></a>
+      <a href="docs/screenshots/trackpad-preview-cropped.png"><img src="docs/screenshots/trackpad-preview-cropped.png" width="100%" alt="Live trackpad preview showing three finger contact points" /></a>
       <p><strong>Live trackpad preview</strong><br>See touch contacts as dots and check which gesture the app recognizes. Actions stay paused in the preview.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/settings-health.png"><img src="docs/screenshots/settings-health.png" width="100%" alt="General settings with launch at login and Accessibility and trackpad health checks" /></a>
+      <a href="docs/screenshots/settings-health-cropped.png"><img src="docs/screenshots/settings-health-cropped.png" width="100%" alt="General settings with launch at login and Accessibility and trackpad health checks" /></a>
       <p><strong>Setup and health</strong><br>Choose whether to launch at login, and check Accessibility permission and trackpad connection from General settings.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/updates.png"><img src="docs/screenshots/updates.png" width="100%" alt="Software update settings with automatic checks and Check Now" /></a>
+      <a href="docs/screenshots/updates-cropped.png"><img src="docs/screenshots/updates-cropped.png" width="100%" alt="Software update settings with automatic checks and Check Now" /></a>
       <p><strong>Software updates</strong><br>Automatic checks are enabled by default. Check Now looks for the latest GitHub release immediately.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/menu-bar.png"><img src="docs/screenshots/menu-bar.png" width="100%" alt="Gesture Window menu bar menu with pause, Settings, preview, update, and support commands" /></a>
+      <a href="docs/screenshots/menu-bar-cropped.png"><img src="docs/screenshots/menu-bar-cropped.png" width="100%" alt="Gesture Window menu bar menu with pause, Settings, preview, update, and support commands" /></a>
       <p><strong>Menu bar controls</strong><br>Pause or resume gestures, open Settings or the trackpad preview, check for updates, and reach Support.</p>
     </td>
   </tr>
