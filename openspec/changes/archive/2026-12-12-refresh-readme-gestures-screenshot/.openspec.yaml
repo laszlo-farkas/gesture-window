@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-12
+goal: Display the current Gestures settings in the README
+skip_specs: true
