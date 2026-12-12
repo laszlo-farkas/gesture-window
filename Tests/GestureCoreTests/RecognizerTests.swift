@@ -11,15 +11,15 @@ final class RecognizerTests: XCTestCase {
     }
 
     private func frame(_ recognizer: inout Recognizer, _ points: [Contact], _ time: Double,
-                       left: Double = 0, right: Double = 0, typing: Bool = false) -> FrameResult {
+                       left: Double = 0, right: Double = 0, typing: Bool = false, diagonals: Bool = false) -> FrameResult {
         points.withUnsafeBufferPointer {
             recognizer.consume($0, at: time, width: 120, height: 75,
-                               leftZone: left, rightZone: right, typing: typing)
+                               leftZone: left, rightZone: right, typing: typing, diagonalSwipes: diagonals)
         }
     }
 
     func testDefaultsMatchReference() {
-        let actions = Dictionary(uniqueKeysWithValues: BindingRule.defaults.filter(\.enabled).map { ($0.trigger, $0.action) })
+        let actions = Dictionary(uniqueKeysWithValues: BindingRule.defaults.filter { $0.enabled && $0.trigger.direction?.isDiagonal != true }.map { ($0.trigger, $0.action) })
         XCTAssertEqual(actions, [
             Trigger(.tap, fingers: 3): .maximize,
             Trigger(.swipe, fingers: 3, direction: .left): .leftHalf,
@@ -29,7 +29,7 @@ final class RecognizerTests: XCTestCase {
             Trigger(.tap, fingers: 4): .screenshotRegion,
             Trigger(.tap, fingers: 5): .screenshot
         ])
-        XCTAssertEqual(BindingRule.defaults.count, 15)
+        XCTAssertEqual(BindingRule.defaults.count, 27)
     }
 
     func testTapsWaitForEveryFingerToLift() {
@@ -52,6 +52,77 @@ final class RecognizerTests: XCTestCase {
                                [.gesture(Trigger(.swipe, fingers: count, direction: direction))])
             }
         }
+    }
+
+    func testCornerDefaultsAreOnlyAssignedForThreeFingers() {
+        let map: [Direction: Action] = [.upLeft: .topLeft, .upRight: .topRight,
+                                       .downLeft: .bottomLeft, .downRight: .bottomRight]
+        for (direction, action) in map {
+            for fingers in 3...5 {
+                let trigger = Trigger(.swipe, fingers: fingers, direction: direction)
+                let rule = BindingRule.defaults.first { $0.trigger == trigger }
+                XCTAssertEqual(rule?.action, fingers == 3 ? action : Action.none)
+                XCTAssertEqual(rule?.enabled, fingers == 3)
+            }
+        }
+        XCTAssertEqual(Trigger(.swipe, fingers: 3, direction: .upRight).label, "3-finger swipe up-right")
+    }
+
+    private func move(_ row: [Contact], x: Double, y: Double) -> [Contact] {
+        row.map { point($0.id, $0.point.x + x / 120, $0.point.y + y / 75) }
+    }
+
+    func testAllDiagonalDirectionsAndFingerCountsRequireOptIn() {
+        let directions: [(Direction, Double, Double)] = [
+            (.upLeft, -15, 15), (.upRight, 15, 15), (.downLeft, -15, -15), (.downRight, 15, -15)
+        ]
+        for count in 3...5 {
+            for (direction, x, y) in directions {
+                for enabled in [false, true] {
+                    var r = Recognizer()
+                    let start = row(count)
+                    _ = frame(&r, start, 0, diagonals: enabled)
+                    XCTAssertTrue(frame(&r, move(start, x: x, y: y), 0.1, diagonals: enabled).signals.isEmpty)
+                    _ = frame(&r, Array(move(start, x: x, y: y).dropLast()), 0.13, diagonals: enabled)
+                    XCTAssertEqual(frame(&r, [], 0.16, diagonals: enabled).signals,
+                                   enabled ? [.gesture(Trigger(.swipe, fingers: count, direction: direction))] : [])
+                }
+            }
+        }
+    }
+
+    func testSlightAnglePreservesCardinalGestureButAmbiguityDoesNotSnap() {
+        let cases: [(Double, Double, Direction?)] = [
+            (20, 6, .right), (-21, 10, .left), (9, 20, .up), (-6, -20, .down),
+            (17.7, 15, nil), (8, 8, nil)
+        ]
+        for (x, y, direction) in cases {
+            var r = Recognizer()
+            let start = row(3)
+            _ = frame(&r, start, 0, diagonals: true)
+            _ = frame(&r, move(start, x: x, y: y), 0.1, diagonals: true)
+            XCTAssertEqual(frame(&r, [], 0.15, diagonals: true).signals,
+                           direction.map { [.gesture(Trigger(.swipe, fingers: 3, direction: $0))] } ?? [])
+        }
+    }
+
+    func testDivergentFingersAndTransientDiagonalDoNotSnap() {
+        let start = row(3)
+        var r = Recognizer()
+        _ = frame(&r, start, 0, diagonals: true)
+        let split = move(Array(start.prefix(2)), x: 21, y: 33)
+            + move(Array(start.suffix(1)), x: 21, y: -3)
+        _ = frame(&r, split, 0.12, diagonals: true)
+        XCTAssertTrue(frame(&r, [], 0.16, diagonals: true).signals.isEmpty)
+
+        _ = frame(&r, start, 0.25, diagonals: true)
+        _ = frame(&r, move(start, x: 15, y: 15), 0.35, diagonals: true)
+        _ = frame(&r, move(start, x: 17.7, y: 15), 0.37, diagonals: true)
+        XCTAssertTrue(frame(&r, [], 0.42, diagonals: true).signals.isEmpty)
+
+        _ = frame(&r, start, 0.5, diagonals: true)
+        _ = frame(&r, move(start, x: 15, y: 15), 0.6, diagonals: true)
+        XCTAssertTrue(frame(&r, [], 0.62, diagonals: false).signals.isEmpty)
     }
 
     func testRestingThumbAndPalmAreIgnored() {

@@ -108,6 +108,8 @@ macOS may require Screen & System Audio Recording permission for screenshots. Su
 | Four-finger tap | Capture a selected area. Press Space to choose a window or Esc to cancel |
 | Five-finger tap | Capture the entire primary display |
 
+In **Gestures**, turn on **Enable diagonal swipes** to move the window under the pointer into a screen quarter with a three-finger swipe ↖, ↗, ↙ or ↘. Diagonal swipes are off by default. Straight swipes keep their existing behavior.
+
 In **Gestures**, you can reassign or turn off individual three-, four-, and five-finger taps and directional swipes. In **Screenshots**, you can choose between saving a PNG to the Desktop and copying to the clipboard, and set whether to play a shutter sound.
 
 ### Window snapping

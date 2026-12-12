@@ -293,7 +293,8 @@ final class Controller: ObservableObject {
             at: time, width: width, height: height,
             leftZone: canSlide && left.action != .off ? left.width : 0,
             rightZone: canSlide && right.action != .off ? right.width : 0,
-            typing: !observingTouches && now - input.keyboardTime < 0.13)
+            typing: !observingTouches && now - input.keyboardTime < 0.13,
+            diagonalSwipes: preferences.diagonalSwipes)
         state.count = result.fingerCount
         input.updateScrollSuppression(isActive: featuresOn && preferences.gestures &&
             devices.values.contains { $0.count >= 3 }, at: now)
@@ -314,7 +315,8 @@ final class Controller: ObservableObject {
 
     private func gesture(_ trigger: Trigger, run: Bool) {
         lastGesture = trigger.label
-        guard run, let rule = preferences.bindings.first(where: { $0.trigger == trigger }),
+        guard run, preferences.diagonalSwipes || trigger.direction?.isDiagonal != true,
+              let rule = preferences.bindings.first(where: { $0.trigger == trigger }),
               rule.enabled, rule.action != .none else { return }
         if rule.action.targetsWindow {
             guard trusted else { report("Allow Accessibility to move a window."); return }

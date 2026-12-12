@@ -13,7 +13,8 @@ let package = Package(
         .target(name: "GestureCore"),
         .executableTarget(name: "GestureWindow", dependencies: ["GestureCore", "TrackpadBridge"]),
         .executableTarget(name: "GestureWindowUpdater"),
-        .testTarget(name: "GestureCoreTests", dependencies: ["GestureCore"])
+        .testTarget(name: "GestureCoreTests", dependencies: ["GestureCore"]),
+        .testTarget(name: "GestureWindowTests", dependencies: ["GestureWindow", "GestureCore"])
     ],
     swiftLanguageModes: [.v5]
 )

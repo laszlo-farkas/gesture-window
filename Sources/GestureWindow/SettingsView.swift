@@ -333,7 +333,10 @@ struct SettingsView: View {
     private var gestures: some View {
         VStack(alignment: .leading, spacing: 18) {
             Toggle("Enable gestures", isOn: $controller.preferences.gestures).toggleStyle(.switch)
-            Text("Window actions apply to the window under the pointer.")
+            Toggle("Enable diagonal swipes", isOn: $controller.preferences.diagonalSwipes)
+                .toggleStyle(.switch)
+                .disabled(!controller.preferences.gestures)
+            Text("Diagonal swipes place a window in a screen quarter by default. Window actions apply to the window under the pointer.")
                 .font(.callout).foregroundStyle(.secondary)
             ForEach(3...5, id: \.self) { fingers in
                 settingsGroup("\(fingers) fingers") {
@@ -341,6 +344,8 @@ struct SettingsView: View {
                         controller.preferences.bindings[$0].trigger.fingers == fingers
                     }, id: \.self) { index in
                         ruleRow(index)
+                            .disabled(controller.preferences.bindings[index].trigger.direction?.isDiagonal == true
+                                      && !controller.preferences.diagonalSwipes)
                     }
                 }
             }
