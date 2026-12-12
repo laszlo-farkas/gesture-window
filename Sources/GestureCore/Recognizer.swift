@@ -61,7 +61,7 @@ public struct Recognizer {
 
     public mutating func consume(
         _ input: UnsafeBufferPointer<Contact>, at time: Double, width: Double, height: Double,
-        leftZone: Double, rightZone: Double, typing: Bool = false
+        leftZone: Double, rightZone: Double, typing: Bool = false, diagonalSwipes: Bool = false
     ) -> FrameResult {
         var result = FrameResult()
         if let lastTime, time < lastTime || time - lastTime > 0.5 {
@@ -70,6 +70,7 @@ public struct Recognizer {
             reset()
         }
         lastTime = time
+        if !diagonalSwipes, swipe?.isDiagonal == true { swipe = nil }
         fingers.removeAll { finger in !input.contains { $0.id == finger.id && Self.isFinger($0) } }
         for contact in input where Self.isFinger(contact) {
             let point = Point(contact.point.x * width, contact.point.y * height)
@@ -187,10 +188,11 @@ public struct Recognizer {
                 average = average + delta
             }
             average = average * (1 / Double(count))
-            if let direction = direction(average), time - start <= 1 || swipe != nil,
-               cohort.allSatisfy({ projected($0.point - $0.origin, toward: direction) >= 4 }) {
+            if let direction = direction(average, allowDiagonal: diagonalSwipes), time - start <= 1 || swipe != nil,
+               cohort.allSatisfy({ supports($0.point - $0.origin, direction: direction) }) {
                 swipe = direction
-            } else if average.length < 4 {
+            } else if swipe?.isDiagonal == true || average.length < 4 {
+                // A corner requires a clear diagonal all the way to lift, not a transient curve.
                 swipe = nil
             }
         }
@@ -209,18 +211,31 @@ public struct Recognizer {
 
     private static func isFinger(_ contact: Contact) -> Bool { contact.major >= 0 && contact.major < 14 }
 
-    private func direction(_ delta: Point) -> Direction? {
-        if abs(delta.x) >= 10, abs(delta.x) > abs(delta.y) * 1.2 { return delta.x > 0 ? .right : .left }
-        if abs(delta.y) >= 10, abs(delta.y) > abs(delta.x) * 1.2 { return delta.y > 0 ? .up : .down }
-        return nil
+    private func direction(_ delta: Point, allowDiagonal: Bool) -> Direction? {
+        let x = abs(delta.x), y = abs(delta.y)
+        if x >= 10, x > y * 1.2 { return delta.x > 0 ? .right : .left }
+        if y >= 10, y > x * 1.2 { return delta.y > 0 ? .up : .down }
+        // Distances are physical, not normalized touch coordinates. Keep a small dead zone
+        // between a corner and the pre-existing cardinal sectors.
+        guard allowDiagonal, min(x, y) >= 10, max(x, y) <= min(x, y) * 1.15 else { return nil }
+        switch (delta.x > 0, delta.y > 0) {
+        case (false, true): return .upLeft
+        case (true, true): return .upRight
+        case (false, false): return .downLeft
+        case (true, false): return .downRight
+        }
     }
 
-    private func projected(_ point: Point, toward direction: Direction) -> Double {
+    private func supports(_ point: Point, direction: Direction) -> Bool {
         switch direction {
-        case .left: -point.x
-        case .right: point.x
-        case .up: point.y
-        case .down: -point.y
+        case .left: -point.x >= 4
+        case .right: point.x >= 4
+        case .up: point.y >= 4
+        case .down: -point.y >= 4
+        case .upLeft: -point.x >= 4 && point.y >= 4
+        case .upRight: point.x >= 4 && point.y >= 4
+        case .downLeft: -point.x >= 4 && -point.y >= 4
+        case .downRight: point.x >= 4 && -point.y >= 4
         }
     }
 }

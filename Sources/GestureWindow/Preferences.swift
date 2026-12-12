@@ -24,6 +24,13 @@ struct Preferences: Codable, Equatable {
         ?? "https://api.github.com/repos/laszlo-farkas/gesture-window/releases/latest"
     var welcomed = false
     var bindings = BindingRule.defaults
+    private var diagonalSwipesSetting: Bool?
+    private var diagonalBindings: [BindingRule]?
+
+    var diagonalSwipes: Bool {
+        get { diagonalSwipesSetting ?? false }
+        set { diagonalSwipesSetting = newValue }
+    }
 
     var usesTrackpad: Bool {
         gestures || (edgesEnabled && (left.action != .off || right.action != .off))
@@ -54,13 +61,19 @@ struct Preferences: Codable, Equatable {
             defaults.set(currentBindingDefaultsVersion, forKey: bindingDefaultsVersionKey)
         }
 
+        let storedBindings = prefs.bindings + (prefs.diagonalBindings ?? [])
         prefs.bindings = BindingRule.defaults.map { rule in
-            prefs.bindings.first { $0.trigger == rule.trigger } ?? rule
+            storedBindings.first { $0.trigger == rule.trigger } ?? rule
         }
+        prefs.diagonalBindings = nil
         return prefs
     }
 
     func save(to defaults: UserDefaults) {
-        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: "preferences") }
+        // Old builds still decode the original cardinal bindings; they ignore the new keys.
+        var payload = self
+        payload.bindings = bindings.filter { $0.trigger.direction?.isDiagonal != true }
+        payload.diagonalBindings = bindings.filter { $0.trigger.direction?.isDiagonal == true }
+        if let data = try? JSONEncoder().encode(payload) { defaults.set(data, forKey: "preferences") }
     }
 }

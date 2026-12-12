@@ -2,6 +2,24 @@ import Foundation
 
 public enum Direction: String, Codable, CaseIterable {
     case left, right, up, down
+    case upLeft, upRight, downLeft, downRight
+
+    public var isDiagonal: Bool {
+        switch self {
+        case .left, .right, .up, .down: false
+        case .upLeft, .upRight, .downLeft, .downRight: true
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .upLeft: "up-left"
+        case .upRight: "up-right"
+        case .downLeft: "down-left"
+        case .downRight: "down-right"
+        default: rawValue
+        }
+    }
 }
 
 public enum GestureKind: String, Codable, CaseIterable {
@@ -22,7 +40,7 @@ public struct Trigger: Codable, Hashable, Identifiable {
     public var id: Self { self }
 
     public var label: String {
-        if let direction { return "\(fingers)-finger swipe \(direction.rawValue)" }
+        if let direction { return "\(fingers)-finger swipe \(direction.label)" }
         return "\(fingers)-finger tap"
     }
 
@@ -92,6 +110,10 @@ public struct BindingRule: Codable, Equatable, Identifiable {
         case (3, .swipe, .some(.right)): action = .rightHalf
         case (3, .swipe, .some(.up)): action = .maximize
         case (3, .swipe, .some(.down)): action = .minimize
+        case (3, .swipe, .some(.upLeft)): action = .topLeft
+        case (3, .swipe, .some(.upRight)): action = .topRight
+        case (3, .swipe, .some(.downLeft)): action = .bottomLeft
+        case (3, .swipe, .some(.downRight)): action = .bottomRight
         case (4, .tap, _): action = .screenshotRegion
         case (5, .tap, _): action = .screenshot
         default: action = .none
