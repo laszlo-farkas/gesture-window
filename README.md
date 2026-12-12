@@ -43,7 +43,7 @@ A quick tour of the controls and settings included with Gesture Window. Select a
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/gesture-assignments-cropped.png"><img src="docs/screenshots/gesture-assignments-cropped.png" width="100%" alt="Gesture Window gesture assignments and available actions" /></a>
+      <a href="docs/screenshots/gesture-window-gestures-v0.1.23.png"><img src="docs/screenshots/gesture-window-gestures-v0.1.23.png" width="100%" alt="Gesture Window settings in dark mode showing the Enable diagonal swipes toggle and all four three-finger quarter actions" /></a>
       <p><strong>Gesture assignments</strong><br>Configure three-, four-, and five-finger taps and swipes, then choose actions such as maximize, minimize, snap, media controls, or screenshots.</p>
     </td>
     <td width="50%" valign="top">
