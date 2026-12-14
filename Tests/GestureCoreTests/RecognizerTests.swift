@@ -94,7 +94,7 @@ final class RecognizerTests: XCTestCase {
     func testSlightAnglePreservesCardinalGestureButAmbiguityDoesNotSnap() {
         let cases: [(Double, Double, Direction?)] = [
             (20, 6, .right), (-21, 10, .left), (9, 20, .up), (-6, -20, .down),
-            (17.7, 15, nil), (8, 8, nil)
+            (17.7, 15, nil), (7, 7, nil)
         ]
         for (x, y, direction) in cases {
             var r = Recognizer()
@@ -104,6 +104,83 @@ final class RecognizerTests: XCTestCase {
             XCTAssertEqual(frame(&r, [], 0.15, diagonals: true).signals,
                            direction.map { [.gesture(Trigger(.swipe, fingers: 3, direction: $0))] } ?? [])
         }
+    }
+
+    func testShortAndImperfectDiagonalsInEveryCornerAndFingerCount() {
+        let cases: [(Direction, Double, Double)] = [
+            (.upLeft, -1, 1), (.upRight, 1, 1), (.downLeft, -1, -1), (.downRight, 1, -1)
+        ]
+        for count in 3...5 {
+            for (direction, x, y) in cases {
+                for (dx, dy) in [(8.4, 8.0), (15.0, 10.0), (10.0, 15.0)] {
+                    var r = Recognizer()
+                    let start = row(count)
+                    _ = frame(&r, start, 0, diagonals: true)
+                    _ = frame(&r, move(start, x: x * 4, y: y * 4), 0.045, diagonals: true)
+                    _ = frame(&r, move(start, x: x * dx, y: y * dy), 0.11, diagonals: true)
+                    _ = frame(&r, Array(move(start, x: x * dx, y: y * dy).dropLast()), 0.13, diagonals: true)
+                    XCTAssertEqual(frame(&r, [], 0.18, diagonals: true).signals,
+                                   [.gesture(Trigger(.swipe, fingers: count, direction: direction))])
+                }
+            }
+        }
+    }
+
+    func testSimilarEndpointsDoNotOverrideACardinalStartOrDisabledSetting() {
+        for enabled in [false, true] {
+            var r = Recognizer()
+            let start = row(3)
+            _ = frame(&r, start, 0, diagonals: enabled)
+            _ = frame(&r, move(start, x: 7, y: 1), 0.04, diagonals: enabled)
+            _ = frame(&r, move(start, x: 15, y: 10), 0.1, diagonals: enabled)
+            XCTAssertEqual(frame(&r, [], 0.15, diagonals: enabled).signals,
+                           [.gesture(Trigger(.swipe, fingers: 3, direction: .right))])
+        }
+    }
+
+    func testAStartedDiagonalCanStillResolveToAnAxis() {
+        var r = Recognizer()
+        let start = row(3)
+        _ = frame(&r, start, 0, diagonals: true)
+        _ = frame(&r, move(start, x: 4, y: 4), 0.04, diagonals: true)
+        _ = frame(&r, move(start, x: 12, y: 9), 0.1, diagonals: true)
+        _ = frame(&r, move(start, x: 22, y: 10), 0.12, diagonals: true)
+        XCTAssertEqual(frame(&r, [], 0.15, diagonals: true).signals,
+                       [.gesture(Trigger(.swipe, fingers: 3, direction: .right))])
+    }
+
+    func testSteeperAndShorterLowerCornersRequireMatchingEarlyMotion() {
+        for count in 3...5 {
+            for sign in [-1.0, 1.0] {
+                for (earlyX, earlyY, x, y, expected) in [
+                    (4.0, -4.0, 6.5, -8.0, sign < 0 ? Direction.downLeft : .downRight),
+                    (4.0, -4.0, 7.0, -12.0, sign < 0 ? Direction.downLeft : .downRight),
+                    (1.0, -7.0, 7.0, -12.0, .down),
+                    (4.0, -4.0, 6.0, -14.0, .down),
+                    (4.0, 4.0, 7.0, 12.0, .up)
+                ] {
+                    var r = Recognizer()
+                    let start = row(count)
+                    _ = frame(&r, start, 0, diagonals: true)
+                    _ = frame(&r, move(start, x: sign * earlyX, y: earlyY), 0.04, diagonals: true)
+                    _ = frame(&r, move(start, x: sign * x, y: y), 0.10, diagonals: true)
+                    XCTAssertEqual(frame(&r, [], 0.15, diagonals: true).signals,
+                                   [.gesture(Trigger(.swipe, fingers: count, direction: expected))])
+                }
+            }
+        }
+    }
+
+    func testOneFingerLeavingTheLowerCornerPreventsTheExtraTolerance() {
+        var r = Recognizer()
+        let start = row(3)
+        _ = frame(&r, start, 0, diagonals: true)
+        _ = frame(&r, move(start, x: 4, y: -4), 0.04, diagonals: true)
+        let split = move(Array(start.prefix(2)), x: 10, y: -12)
+            + move(Array(start.suffix(1)), x: 1, y: -12)
+        _ = frame(&r, split, 0.1, diagonals: true)
+        XCTAssertEqual(frame(&r, [], 0.15, diagonals: true).signals,
+                       [.gesture(Trigger(.swipe, fingers: 3, direction: .down))])
     }
 
     func testDivergentFingersAndTransientDiagonalDoNotSnap() {

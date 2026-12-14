@@ -49,6 +49,10 @@ public struct Recognizer {
     private var travel = 0.0
     private var settled = false
     private var swipe: Direction?
+    private enum Launch {
+        case unknown, diagonal(Direction), other
+    }
+    private var launch = Launch.unknown
     private var initialEdge: Edge?
     private var lastEdgePoint = 0.0
     private var lastEdgeTime = 0.0
@@ -70,7 +74,10 @@ public struct Recognizer {
             reset()
         }
         lastTime = time
-        if !diagonalSwipes, swipe?.isDiagonal == true { swipe = nil }
+        if !diagonalSwipes {
+            if swipe?.isDiagonal == true { swipe = nil }
+            launch = .unknown
+        }
         fingers.removeAll { finger in !input.contains { $0.id == finger.id && Self.isFinger($0) } }
         for contact in input where Self.isFinger(contact) {
             let point = Point(contact.point.x * width, contact.point.y * height)
@@ -120,6 +127,7 @@ public struct Recognizer {
             for finger in fingers where finger.began >= start && !cohort.contains(where: { $0.id == finger.id }) {
                 cohort.append(finger)
                 swipe = nil
+                launch = .unknown
             }
         }
         if fingers.count > 1 { initialEdge = nil }
@@ -188,11 +196,43 @@ public struct Recognizer {
                 average = average + delta
             }
             average = average * (1 / Double(count))
-            if let direction = direction(average, allowDiagonal: diagonalSwipes), time - start <= 1 || swipe != nil,
+            if diagonalSwipes, case .unknown = launch, average.length >= 5.5 {
+                // A slightly slanted endpoint can be a corner only when the early
+                // path already showed the same diagonal before significant travel.
+                if average.length <= 13, let corner = corner(average, minimumAxis: 2.5, maxRatio: 1.35),
+                   cohort.allSatisfy({ supports($0.point - $0.origin, direction: corner, minimum: 1.5) }) {
+                    launch = .diagonal(corner)
+                } else {
+                    launch = .other
+                }
+            }
+
+            var candidate: Direction?
+            if diagonalSwipes, average.length >= 11,
+               let corner = corner(average, minimumAxis: 7.5, maxRatio: 1.55),
+               cohort.allSatisfy({ supports($0.point - $0.origin, direction: corner) }) {
+                if case let .diagonal(earlyCorner) = launch, earlyCorner == corner {
+                    candidate = corner
+                } else if self.corner(average, minimumAxis: 7.5, maxRatio: 1.15) != nil {
+                    candidate = corner
+                }
+            }
+            // On a downward diagonal, the vertical component can dominate as
+            // fingers approach the lower edge. Only extend that sector when the
+            // launch already agreed on a lower corner and every finger still does.
+            if candidate == nil, diagonalSwipes,
+               case let .diagonal(earlyCorner) = launch,
+               earlyCorner == .downLeft || earlyCorner == .downRight,
+               abs(average.x) >= 6, average.y <= -7.5,
+               abs(average.x) <= -average.y * 1.55, -average.y <= abs(average.x) * 1.75,
+               cohort.allSatisfy({ supports($0.point - $0.origin, direction: earlyCorner) }) {
+                candidate = earlyCorner
+            }
+            if let direction = candidate ?? cardinalDirection(average), time - start <= 1 || swipe != nil,
                cohort.allSatisfy({ supports($0.point - $0.origin, direction: direction) }) {
                 swipe = direction
             } else if swipe?.isDiagonal == true || average.length < 4 {
-                // A corner requires a clear diagonal all the way to lift, not a transient curve.
+                // Never fire a corner after the path has drifted out of its sector.
                 swipe = nil
             }
         }
@@ -204,6 +244,7 @@ public struct Recognizer {
         phase = .waiting
         travel = 0
         settled = false
+        launch = .unknown
         swipe = nil
         initialEdge = nil
         maxSingleTravel = 0
@@ -211,13 +252,16 @@ public struct Recognizer {
 
     private static func isFinger(_ contact: Contact) -> Bool { contact.major >= 0 && contact.major < 14 }
 
-    private func direction(_ delta: Point, allowDiagonal: Bool) -> Direction? {
+    private func cardinalDirection(_ delta: Point) -> Direction? {
         let x = abs(delta.x), y = abs(delta.y)
         if x >= 10, x > y * 1.2 { return delta.x > 0 ? .right : .left }
         if y >= 10, y > x * 1.2 { return delta.y > 0 ? .up : .down }
-        // Distances are physical, not normalized touch coordinates. Keep a small dead zone
-        // between a corner and the pre-existing cardinal sectors.
-        guard allowDiagonal, min(x, y) >= 10, max(x, y) <= min(x, y) * 1.15 else { return nil }
+        return nil
+    }
+
+    private func corner(_ delta: Point, minimumAxis: Double, maxRatio: Double) -> Direction? {
+        let x = abs(delta.x), y = abs(delta.y)
+        guard min(x, y) >= minimumAxis, max(x, y) <= min(x, y) * maxRatio else { return nil }
         switch (delta.x > 0, delta.y > 0) {
         case (false, true): return .upLeft
         case (true, true): return .upRight
@@ -226,16 +270,16 @@ public struct Recognizer {
         }
     }
 
-    private func supports(_ point: Point, direction: Direction) -> Bool {
+    private func supports(_ point: Point, direction: Direction, minimum: Double = 4) -> Bool {
         switch direction {
-        case .left: -point.x >= 4
-        case .right: point.x >= 4
-        case .up: point.y >= 4
-        case .down: -point.y >= 4
-        case .upLeft: -point.x >= 4 && point.y >= 4
-        case .upRight: point.x >= 4 && point.y >= 4
-        case .downLeft: -point.x >= 4 && -point.y >= 4
-        case .downRight: point.x >= 4 && -point.y >= 4
+        case .left: -point.x >= minimum
+        case .right: point.x >= minimum
+        case .up: point.y >= minimum
+        case .down: -point.y >= minimum
+        case .upLeft: -point.x >= minimum && point.y >= minimum
+        case .upRight: point.x >= minimum && point.y >= minimum
+        case .downLeft: -point.x >= minimum && -point.y >= minimum
+        case .downRight: point.x >= minimum && -point.y >= minimum
         }
     }
 }
