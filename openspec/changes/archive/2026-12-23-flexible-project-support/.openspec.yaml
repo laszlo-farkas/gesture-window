@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-23
+goal: Offer flexible project support in the README
+skip_specs: true
