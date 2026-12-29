@@ -1,0 +1,26 @@
+name: Gesture Window native validation
+
+on:
+  push:
+    branches: ["ci/gesture-window-0.1.26-validation"]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify native toolchain
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == arm64 ]]
+          swift --version
+      - name: Run all native tests
+        run: swift test --jobs 2
+      - name: Build release configuration unsigned
+        run: swift build -c release --jobs 2

@@ -33,6 +33,23 @@ final class Controller: ObservableObject {
         }
     }
 
+    // Illustrative designer is independent of the raw trackpad listener.
+    // Do not dispatch a partially held sequence after changing surfaces.
+    var designingGestures = false {
+        didSet {
+            guard oldValue != designingGestures else { return }
+            input.clearScrollSuppression()
+            endSlide()
+            level.clear()
+            if designingGestures { windowTask?.cancel() }
+            for state in devices.values {
+                state.designerGate.transitioned(hadContacts: state.lastFrame > 0 || state.recognizer.requiresFullLift)
+                state.recognizer = Recognizer()
+                state.count = 0
+            }
+        }
+    }
+
     let updates: Updates
     let license: License
     private let defaults: UserDefaults
@@ -46,6 +63,7 @@ final class Controller: ObservableObject {
 
     private final class DeviceState {
         var recognizer = Recognizer()
+        var designerGate = DesignerInputGate()
         var lastFrame = 0.0
         var count = 0
     }
@@ -69,6 +87,7 @@ final class Controller: ObservableObject {
     private var devices: [UInt: DeviceState] = [:]
     private var capturingTrackpad = false
     private var recovery = TrackpadRecovery()
+    private var restartLiftGate = RestartLiftGate()
     private var stalledTrackpads: Set<UInt> = []
     private(set) var bridgeNeedsReconnect = false
     private var slide: Slide?
@@ -138,7 +157,7 @@ final class Controller: ObservableObject {
             stalledTrackpads.insert(device)
             state.lastFrame = 0
             state.count = 0
-            state.recognizer = Recognizer()
+            state.recognizer.cancelUntilLift()
         }
         if let slide, devices[slide.device]?.lastFrame == 0 { endSlide() }
         if devices.values.allSatisfy({ $0.count < 3 }) { input.clearScrollSuppression() }
@@ -189,8 +208,12 @@ final class Controller: ObservableObject {
     }
 
     private func restartTrackpads() {
+        input.clearScrollSuppression()
         endSlide()
         level.clear()
+        let unresolved = devices.values.contains {
+            $0.lastFrame > 0 || $0.recognizer.requiresFullLift || $0.designerGate.requiresLift
+        }
         devices.removeAll(keepingCapacity: true)
         stalledTrackpads.removeAll(keepingCapacity: true)
         if !liveTouches.isEmpty { liveTouches = [] }
@@ -199,6 +222,7 @@ final class Controller: ObservableObject {
         } else {
             input.resetTrackpads()
         }
+        restartLiftGate.restarted(hadUnresolvedContacts: unresolved, deviceCount: input.deviceCount)
         bridgeNeedsReconnect = capturingTrackpad && input.trackpadsNeedReconnect
         if deviceCount != input.deviceCount { deviceCount = input.deviceCount }
     }
@@ -262,7 +286,7 @@ final class Controller: ObservableObject {
     }
 
     private func frame(device: UInt, touches: UnsafeBufferPointer<GWContact>, time: Double, width: Double, height: Double) {
-        guard !touches.isEmpty || devices[device] != nil else { return }
+        guard !touches.isEmpty || devices[device] != nil || restartLiftGate.isQuarantined else { return }
         let state: DeviceState
         if let existing = devices[device] { state = existing } else {
             state = DeviceState()
@@ -279,13 +303,22 @@ final class Controller: ObservableObject {
             if liveTouches != points { liveTouches = points }
         }
 
+        let validEmpty = touches.isEmpty && time.isFinite &&
+            (1...1000).contains(width) && (1...1000).contains(height)
+        let restartAllows = restartLiftGate.allowsFrame(device: device, validEmpty: validEmpty)
+        let designerAllows = state.designerGate.allowsFrame(designerVisible: designingGestures, hasContacts: !validEmpty)
+        guard restartAllows && designerAllows else {
+            state.count = 0
+            return
+        }
+
         for index in touches.indices {
             let raw = touches[index]
             (contactStorage + index).initialize(to: Contact(id: raw.id,
                 point: Point(Double(raw.x), Double(raw.y)), major: Double(raw.major)))
         }
         defer { contactStorage.deinitialize(count: touches.count) }
-        let featuresOn = preferences.enabled && !observingTouches && !capture.isRunning
+        let featuresOn = preferences.enabled && !observingTouches && !designingGestures && !capture.isRunning
         let left = preferences.left
         let right = preferences.right
         let canSlide = featuresOn && preferences.edgesEnabled
@@ -315,10 +348,9 @@ final class Controller: ObservableObject {
 
     private func gesture(_ trigger: Trigger, run: Bool) {
         lastGesture = trigger.label
-        guard run, preferences.diagonalSwipes || trigger.direction?.isDiagonal != true,
-              let rule = preferences.bindings.first(where: { $0.trigger == trigger }),
-              rule.enabled, rule.action != .none else { return }
-        if rule.action.targetsWindow {
+        guard run, let action = GestureBindingResolution.action(for: trigger, in: preferences.bindings,
+                                                                  diagonalSwipes: preferences.diagonalSwipes) else { return }
+        if action.targetsWindow {
             guard trusted else { report("Allow Accessibility to move a window."); return }
             guard let pointer = CGEvent(source: nil)?.location, let window = windows.window(at: pointer) else {
                 report("Place the pointer over a window."); return
@@ -326,14 +358,14 @@ final class Controller: ObservableObject {
             windowTask?.cancel()
             windowTask = Task { [weak self] in
                 guard let self, !Task.isCancelled else { return }
-                let outcome = await self.windows.run(rule.action, on: window)
+                let outcome = await self.windows.run(action, on: window)
                 if !Task.isCancelled { self.reportPlacement(outcome) }
             }
-        } else if [.screenshot, .screenshotRegion].contains(rule.action) {
-            capture.run(selection: rule.action == .screenshotRegion,
+        } else if [.screenshot, .screenshotRegion].contains(action) {
+            capture.run(selection: action == .screenshotRegion,
                         destination: preferences.capturesTo, sound: preferences.shutterSound,
                         report: { [weak self] in self?.report($0) })
-        } else if !system.run(rule.action) {
+        } else if !system.run(action) {
             report(trusted ? "This system action is unavailable." : "Allow Accessibility to run system actions.")
         }
     }

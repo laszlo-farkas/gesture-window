@@ -122,6 +122,22 @@ Drag a window to a side edge to snap it to a half, to the top to maximize it, or
 
 Both edge sliders start disabled. Assign either edge to system volume or built-in display brightness. You can set the zone width, sensitivity, acceleration, and direction for each edge. **Trackpad Preview** shows active touches as dots and reports recognized gestures without running their assigned actions.
 
+## Gesture Designer (unreleased development)
+
+The first private development milestone adds a native **Gesture Designer** page: choose a three-, four-, or five-finger gesture, play a generated motion preview, and edit an existing action with explicit Apply and draft undo/reset. It preserves current settings and does not execute actions during preview. Future gesture families and contexts are visibly marked as planned and cannot be assigned yet. Two-finger gestures are excluded from this product, leaving native macOS interactions to the system.
+
+The second private milestone adds a **Recognition lab** for generated tap/swipe sequences. Compare three replay-only swipe sensitivity profiles and inspect recognition, cancellation and saved-binding conflicts without running actions or changing live settings. The default engine retains its current thresholds while cancelling interrupted, invalid or replaced-contact sequences more conservatively. See the [P1 reliability and hardware-test design](openspec/changes/gesture-replay-reliability/design.md) for precise limits and the separate manual test plan.
+
+The third private milestone adds **Profile rehearsal** using invented app and context rules, bounded versioned canonical JSON roundtrip, explicit overlap diagnostics and advisory macOS gesture warnings from Apple documentation. No profile is activated or saved. The [P2 acceptance design](openspec/changes/gesture-profile-rehearsal/design.md) defines exact precedence and a separate M4 physical-test plan; no hardware result is claimed.
+
+The fourth private milestone adds **Layout rehearsal** with 2×2, 3×2, 3×3 and adjustable weighted grids, two invented mixed-scale displays, size/overlap constraints and an exact conditional group restore proposal. The [P3 geometry design](openspec/changes/gesture-layout-rehearsal/design.md) defines bounded logical coordinates and backing-pixel partitioning. No actual display or window is read or changed; real group movement, rollback and animation remain separate gates.
+
+A further private foundation adds a **one-use previous-frame proposal** for one fictional window incarnation. It rejects duplicate or superseded observations, ambiguous display containment, and stale identity/frame/display/topology. This is a pure model, not an actual restore command. See the [P4 restore ledger design](openspec/changes/gesture-window-restore-ledger/design.md). A separately authorized isolated test window moved and restored exactly across actual mixed-scale displays, then closed; the ordinary app, actual group restore and physical gestures were not tested.
+
+A private **restore continuity session** adds a bounded, strictly sequenced fictional lifecycle seam before any real window restore adapter. It rejects missing/duplicate events, reused incarnation, interrupted placement and stale independent readback. The [continuity design](openspec/changes/gesture-restore-continuity-session/design.md) explicitly separates this synthetic authority model from the existing runtime: verified actual window identity and complete event ordering are still unresolved.
+
+The [phased OpenSpec design](openspec/changes/gesture-designer-foundation/design.md) covers the future editor, conflict detection, per-app profiles, safe import/export, advanced layouts and separately gated system integration. This is a private source milestone, not a feature claim for the published release. The physical trackpad, permissions, native system-gesture coexistence, and hardware/platform acceptance still require dedicated manual verification.
+
 ## Universal Control
 
 Gesture Window uses raw touch data from a trackpad connected to the local Mac. Universal Control shares keyboard and pointer input across Macs. On the controlled Mac, open **Trackpad Preview** to check whether it receives individual touches. Gesture Window needs those touches to recognize custom gestures and use edge sliders. A trackpad connected directly to the controlled Mac provides local touch data.
@@ -138,7 +154,7 @@ open "dist/local/Gesture Window.app"
 
 ### Build a notarized release locally
 
-Install a **Developer ID Application** certificate with its private key. The script uses the `aterm-notary` Keychain profile by default. It signs the app, submits it to Apple, waits for acceptance, staples the ticket, and verifies the package with Gatekeeper.
+Install a **Developer ID Application** certificate with its private key. Set `NOTARY_PROFILE` to your configured Keychain notary profile. It signs the app, submits it to Apple, waits for acceptance, staples the ticket, and verifies the package with Gatekeeper.
 
 ```sh
 ./Scripts/build-app.sh

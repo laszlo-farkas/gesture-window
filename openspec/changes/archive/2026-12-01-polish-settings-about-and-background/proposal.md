@@ -2,7 +2,7 @@
 
 ## Why
 
-The Settings detail panel currently looks lighter than the preferred Soundpane Settings surface, and the General page lacks a compact About section with app identity and version details. Aligning these details makes the Settings window feel more cohesive and gives users an easy way to identify their installed build.
+The Settings detail panel currently looks lighter than the desired darker native Settings surface, and the General page lacks a compact About section with app identity and version details. Aligning these details makes the Settings window feel more cohesive and gives users an easy way to identify their installed build.
 
 ## What Changes
 
