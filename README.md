@@ -122,21 +122,19 @@ Drag a window to a side edge to snap it to a half, to the top to maximize it, or
 
 Both edge sliders start disabled. Assign either edge to system volume or built-in display brightness. You can set the zone width, sensitivity, acceleration, and direction for each edge. **Trackpad Preview** shows active touches as dots and reports recognized gestures without running their assigned actions.
 
-## Gesture Designer (unreleased development)
+## Gesture Designer
 
-The first private development milestone adds a native **Gesture Designer** page: choose a three-, four-, or five-finger gesture, play a generated motion preview, and edit an existing action with explicit Apply and draft undo/reset. It preserves current settings and does not execute actions during preview. Future gesture families and contexts are visibly marked as planned and cannot be assigned yet. Two-finger gestures are excluded from this product, leaving native macOS interactions to the system.
+Open **Settings → Gesture Designer** to preview a tap or swipe with three, four or five fingers and edit its existing action. The visual preview is generated and does not execute actions. Gestures are paused while the designer is visible. Changes are saved only with **Apply**; undo, redo and reset affect the current draft. Selecting another gesture discards unapplied edits. If a saved rule changed elsewhere, use **Reload Saved** before applying again. Diagonal assignments respect the existing opt-in setting.
 
-The second private milestone adds a **Recognition lab** for generated tap/swipe sequences. Compare three replay-only swipe sensitivity profiles and inspect recognition, cancellation and saved-binding conflicts without running actions or changing live settings. The default engine retains its current thresholds while cancelling interrupted, invalid or replaced-contact sequences more conservatively. See the [P1 reliability and hardware-test design](openspec/changes/gesture-replay-reliability/design.md) for precise limits and the separate manual test plan.
+The designer also includes three interactive, simulated workspaces:
 
-The third private milestone adds **Profile rehearsal** using invented app and context rules, bounded versioned canonical JSON roundtrip, explicit overlap diagnostics and advisory macOS gesture warnings from Apple documentation. No profile is activated or saved. The [P2 acceptance design](openspec/changes/gesture-profile-rehearsal/design.md) defines exact precedence and a separate M4 physical-test plan; no hardware result is claimed.
+- **Recognition lab:** replay generated tap and swipe sequences, compare three replay-only sensitivity presets, inspect cancellation and saved-binding conflicts. Presets do not change live sensitivity.
+- **Profile rehearsal:** explore example app and context rules, JSON roundtrips and overlap warnings without activating or saving profiles.
+- **Layout rehearsal:** try 2×2, 3×2, 3×3 and adjustable weighted grids on invented displays, inspect size and overlap constraints, and review conditional restore proposals without moving actual windows.
 
-The fourth private milestone adds **Layout rehearsal** with 2×2, 3×2, 3×3 and adjustable weighted grids, two invented mixed-scale displays, size/overlap constraints and an exact conditional group restore proposal. The [P3 geometry design](openspec/changes/gesture-layout-rehearsal/design.md) defines bounded logical coordinates and backing-pixel partitioning. No actual display or window is read or changed; real group movement, rollback and animation remain separate gates.
+The live recognition engine keeps the existing default thresholds and cancels interrupted or invalid touch sequences more conservatively. Future gesture types, context-specific assignments, active profiles and coordinated window movement are not available through these rehearsals. Native macOS two-finger gestures remain outside the custom gesture scope.
 
-A further private foundation adds a **one-use previous-frame proposal** for one fictional window incarnation. It rejects duplicate or superseded observations, ambiguous display containment, and stale identity/frame/display/topology. This is a pure model, not an actual restore command. See the [P4 restore ledger design](openspec/changes/gesture-window-restore-ledger/design.md). A separately authorized isolated test window moved and restored exactly across actual mixed-scale displays, then closed; the ordinary app, actual group restore and physical gestures were not tested.
-
-A private **restore continuity session** adds a bounded, strictly sequenced fictional lifecycle seam before any real window restore adapter. It rejects missing/duplicate events, reused incarnation, interrupted placement and stale independent readback. The [continuity design](openspec/changes/gesture-restore-continuity-session/design.md) explicitly separates this synthetic authority model from the existing runtime: verified actual window identity and complete event ordering are still unresolved.
-
-The [phased OpenSpec design](openspec/changes/gesture-designer-foundation/design.md) covers the future editor, conflict detection, per-app profiles, safe import/export, advanced layouts and separately gated system integration. This is a private source milestone, not a feature claim for the published release. The physical trackpad, permissions, native system-gesture coexistence, and hardware/platform acceptance still require dedicated manual verification.
+See the [OpenSpec designs](openspec/changes/gesture-designer-foundation/design.md) for the development roadmap and [recognition reliability test plan](openspec/changes/gesture-replay-reliability/design.md) for platform acceptance. The restore ledger and continuity session are internal models only, not additional live restore commands.
 
 ## Universal Control
 

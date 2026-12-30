@@ -1,0 +1,102 @@
+name: Signed local QA package
+
+on:
+  push:
+    branches: ["ci/gesture-window-0.1.26-signed-qa"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'laszlo-farkas/gesture-window' && github.ref == 'refs/heads/ci/gesture-window-0.1.26-signed-qa' && github.event_name == 'push'
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment: release
+    env:
+      NOTARY_PROFILE: gesture-window-ci
+      SIGNING_IDENTITY: ${{ vars.SIGNING_IDENTITY }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Check version and run tests
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == arm64 ]]
+          echo "NOTARY_KEYCHAIN=$RUNNER_TEMP/gesture-window.keychain-db" >> "$GITHUB_ENV"
+          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Scripts/Info.plist)"
+          [[ "$version" == "0.1.26" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' Scripts/Info.plist)" == "27" ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          swift test --jobs 2
+
+      - name: Install Developer ID and validate notarization credentials
+        shell: bash
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_DEVELOPER_TEAM_ID: ${{ secrets.APPLE_DEVELOPER_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${SIGNING_IDENTITY:?Set the SIGNING_IDENTITY release variable}"
+          : "${APPLE_CERTIFICATE_BASE64:?Set the APPLE_CERTIFICATE_BASE64 release secret}"
+          : "${APPLE_CERTIFICATE_PASSWORD:?Set the APPLE_CERTIFICATE_PASSWORD release secret}"
+          : "${APPLE_DEVELOPER_TEAM_ID:?Set the APPLE_DEVELOPER_TEAM_ID release secret}"
+          : "${APPLE_ID:?Set the APPLE_ID release secret}"
+          : "${APPLE_APP_SPECIFIC_PASSWORD:?Set the APPLE_APP_SPECIFIC_PASSWORD release secret}"
+          umask 077
+          certificate="$(mktemp "$RUNNER_TEMP/gesture-window-p12.XXXXXX")"
+          trap 'unlink "$certificate"' EXIT
+          keychain_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$keychain_password"
+          printf '%s' "$APPLE_CERTIFICATE_BASE64" | base64 -D > "$certificate"
+          security create-keychain -p "$keychain_password" "$NOTARY_KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$NOTARY_KEYCHAIN"
+          security unlock-keychain -p "$keychain_password" "$NOTARY_KEYCHAIN"
+          security import "$certificate" -f pkcs12 -k "$NOTARY_KEYCHAIN" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$NOTARY_KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$NOTARY_KEYCHAIN"
+          security find-identity -v -p codesigning "$NOTARY_KEYCHAIN" | grep -F "$SIGNING_IDENTITY"
+          xcrun notarytool store-credentials "$NOTARY_PROFILE" --keychain "$NOTARY_KEYCHAIN" \
+            --apple-id "$APPLE_ID" --team-id "$APPLE_DEVELOPER_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD"
+
+      - name: Package, sign, and notarize
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ./Scripts/build-app.sh --jobs 2
+          app="dist/Gesture Window.app"
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")" == "com.laszlo-farkas.gesturewindow" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" == "$VERSION" ]]
+          codesign --verify --deep --strict "$app"
+          codesign --display --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=CNC5873L5X"
+          [[ "$(lipo -archs "$app/Contents/MacOS/GestureWindow")" == "arm64" ]]
+          [[ "$(stat -f %z dist/GestureWindow.zip)" -le 25000000 ]]
+          asset="Gesture-Window-$VERSION-Apple-Silicon.zip"
+          mkdir -p dist/release
+          cp dist/GestureWindow.zip "dist/release/$asset"
+          cd dist/release
+          shasum -a 256 "$asset" > "$asset.sha256"
+
+      - name: Remove temporary keychain
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${NOTARY_KEYCHAIN:-}" && -f "$NOTARY_KEYCHAIN" ]]; then
+            security delete-keychain "$NOTARY_KEYCHAIN"
+          fi
+
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: signed-local-qa-0.1.26
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 1
