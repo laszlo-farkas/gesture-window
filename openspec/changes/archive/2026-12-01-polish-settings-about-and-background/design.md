@@ -2,7 +2,7 @@
 
 ## Context
 
-The macOS 26 Settings window already uses a translucent sidebar and a solid detail column. The detail column uses a general window color that appears lighter than the desired Soundpane Settings surface.
+The macOS 26 Settings window already uses a translucent sidebar and a solid detail column. The detail column uses a general window color that appears lighter than the desired darker native Settings surface.
 
 ## Goals / Non-Goals
 
