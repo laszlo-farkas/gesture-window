@@ -7,6 +7,7 @@ private let accent = Color.accentColor
 
 enum SettingsPage: String, CaseIterable, Identifiable {
     case general = "General"
+    case designer = "Gesture Designer"
     case gestures = "Gestures"
     case edges = "Edge Sliders"
     case snapping = "Window Snapping"
@@ -19,6 +20,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "switch.2"
+        case .designer: "hand.point.up.left.fill"
         case .gestures: "hand.draw"
         case .edges: "slider.vertical.3"
         case .snapping: "rectangle.split.2x1"
@@ -32,6 +34,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     var iconColor: Color {
         switch self {
         case .general: .secondary
+        case .designer: .blue
         case .gestures: .purple
         case .edges: .teal
         case .snapping: .indigo
@@ -161,6 +164,7 @@ struct SettingsView: View {
                 sidebarRow(.general)
             }
             Section {
+                sidebarRow(.designer)
                 sidebarRow(.gestures)
                 sidebarRow(.edges)
                 sidebarRow(.snapping)
@@ -232,6 +236,15 @@ struct SettingsView: View {
     private var pageContent: some View {
         switch navigation.page {
         case .general: general
+        case .designer:
+            GestureDesignerView(bindings: controller.preferences.bindings,
+                                diagonalSwipes: controller.preferences.diagonalSwipes,
+                                gesturesEnabled: controller.preferences.enabled && controller.preferences.gestures) { draft in
+                let result = draft.applying(to: controller.preferences.bindings,
+                                            diagonalSwipes: controller.preferences.diagonalSwipes)
+                if case .success(let updated) = result { controller.preferences.bindings = updated }
+                return result
+            }
         case .gestures: gestures
         case .edges: edges
         case .snapping: snapping
@@ -247,14 +260,14 @@ struct SettingsView: View {
             Text("Optional tips help maintain releases, signing, and macOS compatibility.")
                 .foregroundStyle(.secondary)
             supportLink("Buy me a coffee ($5)", icon: "cup.and.saucer.fill",
-                        amount: "5USD", tint: Color(red: 1, green: 0.518, blue: 0.106))
-            supportLink("Buy me a beer ($8)", icon: "mug.fill",
-                        amount: "8USD", tint: Color(red: 0.831, green: 0.557, blue: 0.153))
+                        url: URL(string: "https://paypal.me/laszlofarkas78/5USD")!, tint: Color(red: 1, green: 0.518, blue: 0.106))
+            supportLink("Support this project", icon: "heart.fill",
+                        url: URL(string: "https://paypal.me/laszlofarkas78")!, tint: Color(red: 0.831, green: 0.557, blue: 0.153))
         }
     }
 
-    private func supportLink(_ title: String, icon: String, amount: String, tint: Color) -> some View {
-        Link(destination: URL(string: "https://paypal.me/laszlofarkas78/\(amount)")!) {
+    private func supportLink(_ title: String, icon: String, url: URL, tint: Color) -> some View {
+        Link(destination: url) {
             Label(title, systemImage: icon)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.black)
@@ -268,6 +281,7 @@ struct SettingsView: View {
     }
 
     private func syncPreview() {
+        controller.designingGestures = navigation.visible && navigation.page == .designer && !navigation.welcome
         controller.observingTouches = navigation.visible && (navigation.page == .tester || navigation.welcome)
     }
 

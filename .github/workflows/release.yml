@@ -11,7 +11,7 @@ permissions:
 jobs:
   package:
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     environment: release
     env:
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$(uname -m)" == arm64 ]]
+          [[ "$(uname -m)" == x86_64 ]]
           echo "NOTARY_KEYCHAIN=$RUNNER_TEMP/gesture-window.keychain-db" >> "$GITHUB_ENV"
           version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Scripts/Info.plist)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -36,7 +36,7 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          swift test
+          swift test --jobs 2
 
       - name: Install Developer ID and validate notarization credentials
         shell: bash
@@ -76,7 +76,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          ./Scripts/build-app.sh
+          ./Scripts/build-app.sh --jobs 2 --triple arm64-apple-macosx14.0
+          app="dist/Gesture Window.app"
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")" == "com.laszlo-farkas.gesturewindow" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" == "$VERSION" ]]
+          codesign --verify --deep --strict "$app"
+          codesign --display --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=CNC5873L5X"
+          [[ "$(lipo -archs "$app/Contents/MacOS/GestureWindow")" == "arm64" ]]
+          [[ "$(lipo -archs "$app/Contents/Helpers/GestureWindowUpdater")" == "arm64" ]]
+          [[ "$(stat -f %z dist/GestureWindow.zip)" -le 25000000 ]]
           asset="Gesture-Window-$VERSION-Apple-Silicon.zip"
           mkdir -p dist/release
           cp dist/GestureWindow.zip "dist/release/$asset"
@@ -96,6 +104,7 @@ jobs:
           name: signed-release
           path: dist/release/
           if-no-files-found: error
+          retention-days: 1
 
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag'

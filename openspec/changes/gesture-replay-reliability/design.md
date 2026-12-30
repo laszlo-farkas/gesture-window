@@ -1,0 +1,27 @@
+# P1 design and limitations
+
+## Scope and baseline
+
+Build on the verified private Gesture Designer foundation and the existing uncommitted diagonal tuning. The current public engine supports only 3–5 finger taps and directional swipes in its existing scope. The user expressly excludes all two-finger gestures permanently. Pinch, hold, compound, contextual routing, per-app profiles and advanced layout remain future separate changes. Single-finger edge sliders remain as existing functionality.
+
+## Deterministic threshold model
+
+RecognitionTuning has fixed Deliberate (1.25×), Balanced (1×), Responsive (0.8×) distance thresholds. Cardinal average displacement is 12.5/10/8 mm on the generated 120×75 mm trackpad. Existing diagonal early launch, axis, per-contact and return distance thresholds use the same multiplier, preserving angle ratios and Balanced thresholds exactly, including existing lower-diagonal tolerance. Tap travel, timing, stationary thumb/palm rules, edge slider and scroll policy are not tuned by this setting. Runtime constructs Balanced by default; only the pure synthetic corpus selects alternatives. No persistence, implicit application or sensitivity claim for physical tracks.
+
+## Cancellation boundaries
+
+Validate finite timestamp, bounded positive dimensions 1–1000 mm, normalized positions, finite contact major, maximum 24 contacts, and unique per-frame IDs before using the frame. Invalid frames cancel and require a subsequent valid empty frame. A backwards timestamp or gap >0.5 s with unresolved contacts cancels, also ending an active edge slider exactly once; a gap after a known idle sequence starts normally. Host timer stall cancels the existing recognizer and clears its active count. A sequence may grow within the existing cohort window only while all earlier participants are still present; a replacement or reappearance of a tracked ID with a different begin timestamp cancels. A late new participant, typing and unsupported >5 cohort return zero suppressible recognized finger count. Two-finger sequences remain negative tests only.
+
+The existing bridge reports generation-local opaque device tokens, not stable hardware IDs. If a restart interrupts unresolved contact, the controller conservatively quarantines that generation's streams until each reports a valid empty frame. An empty frame is a boundary only: it is not replayed into the recognizer. Initial normal startup and a clean restart remain unchanged. A first gesture after an interrupted restart may be intentionally discarded; multi-device readiness is independent within a generation and unknown identity is not reused across generations. The existing Designer pause gate and restart gate are both advanced by the same valid empty frame. No inference that a physical lift actually happened when the undocumented bridge filters invalid contacts or drops frames: the bridge currently does not forward frame numbers or loss flags. This cannot prove detection of sub-threshold lost frames, sleep/hotplug reliability, same-timestamp ID reuse, or native gesture coexistence.
+
+## Replay and binding diagnostics
+
+The native action-free lab uses only bounded deterministic generated contacts (3–5 supported fingers; planned selections produce zero frames), at most five frames per predefined case. Case set: clear motion, short swipe, typing, late contact, frame gap, reversed timestamp, duplicate contact, and no lift. The real pure recognizer receives generated contacts with both edge zones disabled. Show recognized trigger, explicit cancellation reason, or no gesture. A shared exact-match binding diagnostic distinguishes unsupported, diagonal disabled, missing, duplicate (even if one is off), disabled, Nothing, or unique mapped action. Diagnostics refer to saved binding for recognized trigger (or selected expected trigger if none). Never execute or save from replay; P0 explicit Apply remains the only binding edit path. Context overlap remains future because the runtime has no context predicates.
+
+## Separate user-controlled hardware acceptance design
+
+Do not request new capture/Accessibility/Input Monitoring from the lab. Future dedicated live QA requires fresh explicit user approval, a test-only dedicated fixture with no private apps or windows, existing permission state read-only preflight, and a visible Start/Stop control independent of synthetic replay. A bounded session should keep action execution, edge mutation and suppression off, display generated/reported recognition only, keep frames in RAM and discard on hide/exit/timeout. Require full observed lift on entrance/exit; never silently enable native settings or enter another app. First test native scroll/pinch/secondary click with no custom two-finger gesture, 3/4/5 positive and intentional cancellation, mixed-device use, sleep/hotplug and real latency distribution. Measure actual observed events, false positives and false negatives with explicit hypotheses and separately approved system-action fixture. Do not equate synthetic timings with hardware latency or measured coexistence. This live mode is design only; the existing Trackpad Preview remains separate and unchanged.
+
+## Distribution gates
+
+Run the exact-source offline suite and native owned offscreen view, ARM64 build, source pre/post hash guard. Separately authorize native interactive, physical device, macOS version/Intel, compatibility, signed distribution and release. No external actions from fixtures.

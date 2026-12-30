@@ -11,7 +11,7 @@ if [[ "${1:-}" == --local ]]; then
 fi
 
 configuration="${CONFIGURATION:-release}"
-profile="${NOTARY_PROFILE:-aterm-notary}"
+profile="${NOTARY_PROFILE:-GestureWindow}"
 notary_options=(--keychain-profile "$profile")
 if [[ -n "${NOTARY_KEYCHAIN:-}" ]]; then
     notary_options+=(--keychain "$NOTARY_KEYCHAIN")

@@ -1,0 +1,7 @@
+# Draft history design (private offline milestone)
+
+The draft value consists of one exact selected trigger, its immutable captured original binding, and the current action/enabled assignment. Two local arrays hold at most 32 assignment snapshots; undo and redo move one snapshot between arrays, and a meaningful edit clears redo. No-op edits preserve both arrays. Reset restores the captured assignment and clears both arrays even when a saved rule changed. It cannot authorize applying over a stale binding. Explicit reload reconstructs the draft from current bindings; missing/duplicate rule is still without a writable original. Applying a valid draft continues to replace only the chosen exact currently unchanged rule via the existing core contract. UI reload/selection/successful Apply establish a new history; no gesture/action execution occurs on history operations.
+
+The native control leaf exposes disabled states and help, and only shows Reload Saved when current rule is stale, ambiguous or absent. A separate Apply button remains governed by ready status. Gesture selection remains 3, 4 and 5 fingers; no added or modified two-finger gesture.
+
+Verification scope: five pure core methods, one native offscreen control-leaf test, 88 prior tests including synthetic preference-wire fixture, complete compact designer and three control fixture images. Interactive gestures, action execution, live state changes, system accessibility/window/display/device permissions and actual app installation remain separate and untested.
